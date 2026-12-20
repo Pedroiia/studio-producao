@@ -217,9 +217,12 @@
     ["conteudo", "Conteúdo"], ["beta", "Beta"], ["lancamento", "Lançamento"]
   ];
   var AREAS = [
-    ["programacao", "Programação"], ["arte", "Arte"], ["design", "Design"],
-    ["som", "Som"], ["marketing", "Marketing"], ["operacao", "Operação"]
+    ["builder", "Builder"], ["programacao", "Programação"], ["modelagem", "Modelagem"],
+    ["animacao", "Animação"], ["vfx", "VFX"], ["sfx", "SFX"], ["ui", "UI"],
+    ["gfx", "GFX & Ilustração"], ["producao", "Produção"]
   ];
+  // áreas antigas viram as novas, para não perder o que já estava salvo no navegador
+  var AREA_MAP = { arte: "gfx", design: "ui", som: "sfx", marketing: "producao", operacao: "producao" };
   var STATUS = [
     ["a_fazer", "A fazer"], ["em_andamento", "Em andamento"], ["bloqueada", "Bloqueada"],
     ["em_revisao", "Em revisão"], ["concluida", "Concluída"]
@@ -245,26 +248,33 @@
   var CHECK_KEY = "studio-producao:checklist:v1";
 
   var seed = [
-    { titulo: "Documento de uma página: público, fantasia e loop principal", etapa: "conceito", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sai do criativo. Você só aprova e trava o escopo." },
-    { titulo: "Definir escopo do MVP e o que fica fora do lançamento", etapa: "conceito", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Lista de fora de escopo assinada evita pedido novo no meio." },
-    { titulo: "Referências de jogos parecidos e o que eles cobram", etapa: "conceito", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Serve de base para preço e para o posicionamento." },
+    { titulo: "Documento de uma página: público, fantasia e loop principal", etapa: "conceito", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sai do criativo. Você só aprova e trava o escopo." },
+    { titulo: "Definir escopo do MVP e o que fica fora do lançamento", etapa: "conceito", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Lista de fora de escopo assinada evita pedido novo no meio." },
+    { titulo: "Referências de jogos parecidos e o que eles cobram", etapa: "conceito", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Serve de base para preço e para o posicionamento." },
     { titulo: "Protótipo jogável do loop principal", etapa: "prototipo", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Critério de aceite: uma partida de 5 minutos do começo ao fim." },
-    { titulo: "Identidade visual: paleta, tipografia e estilo dos assets", etapa: "prototipo", area: "arte", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
+    { titulo: "Identidade visual: paleta, tipografia e estilo dos assets", etapa: "prototipo", area: "gfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
     { titulo: "Prova de performance com 30 jogadores no mesmo servidor", etapa: "prototipo", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Mede FPS e tráfego antes de virar problema no lançamento." },
     { titulo: "Loop completo com progressão e recompensas", etapa: "core_loop", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
     { titulo: "Save de progresso do jogador", etapa: "core_loop", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Testar perda de dado ao sair e ao trocar de servidor." },
-    { titulo: "UI base: HUD, menus e loja", etapa: "core_loop", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
-    { titulo: "Som do loop principal e trilha", etapa: "core_loop", area: "som", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "baixa", bloqueio: "", notas: "" },
-    { titulo: "Conteúdo do lançamento: mapas, itens e missões", etapa: "conteudo", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Quantidade fechada junto com o escopo do MVP." },
-    { titulo: "Economia equilibrada: ganho e gasto por hora jogada", etapa: "conteudo", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
-    { titulo: "Monetização: game passes e produtos de desenvolvedor", etapa: "conteudo", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
-    { titulo: "Teste fechado com 20 a 50 jogadores", etapa: "beta", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sair com lista de bugs priorizada por impacto." },
+    { titulo: "UI base: HUD, menus e loja", etapa: "core_loop", area: "ui", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
+    { titulo: "Som do loop principal e trilha", etapa: "core_loop", area: "sfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "baixa", bloqueio: "", notas: "" },
+    { titulo: "Conteúdo do lançamento: mapas, itens e missões", etapa: "conteudo", area: "builder", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Quantidade fechada junto com o escopo do MVP." },
+    { titulo: "Economia equilibrada: ganho e gasto por hora jogada", etapa: "conteudo", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Monetização: game passes e produtos de desenvolvedor", etapa: "conteudo", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Teste fechado com 20 a 50 jogadores", etapa: "beta", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sair com lista de bugs priorizada por impacto." },
     { titulo: "Correção dos bugs críticos do teste fechado", etapa: "beta", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
     { titulo: "Analytics: retenção, funil de primeira sessão e monetização", etapa: "beta", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Sem isso você lança no escuro." },
-    { titulo: "Página do jogo: ícone, thumbnails e descrição", etapa: "lancamento", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "É o que decide o clique. Não deixar para a última semana." },
-    { titulo: "Moderação e conformidade com as regras do Roblox", etapa: "lancamento", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
-    { titulo: "Plano de lançamento: data, divulgação e criadores parceiros", etapa: "lancamento", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
-    { titulo: "Plantão do primeiro fim de semana com fila de correções", etapa: "lancamento", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Alguém de plantão com poder de subir correção rápida." }
+    { titulo: "Página do jogo: ícone, thumbnails e descrição", etapa: "lancamento", area: "gfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "É o que decide o clique. Não deixar para a última semana." },
+    { titulo: "Moderação e conformidade com as regras do Roblox", etapa: "lancamento", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Plano de lançamento: data, divulgação e criadores parceiros", etapa: "lancamento", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Plantão do primeiro fim de semana com fila de correções", etapa: "lancamento", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Alguém de plantão com poder de subir correção rápida." },
+    { titulo: "Construção do mapa principal no Studio", etapa: "conteudo", area: "builder", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Trava o teste de navegação e as capturas de divulgação." },
+    { titulo: "Modelagem dos assets do cenário, props e itens", etapa: "conteudo", area: "modelagem", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Seguir a paleta e o orçamento de polígonos definidos no protótipo." },
+    { titulo: "Animações do personagem: idle, corrida, ataque e morte", etapa: "core_loop", area: "animacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sem animação o combate parece travado, mesmo com a mecânica boa." },
+    { titulo: "Efeitos visuais do loop: impactos, habilidades e ambiência", etapa: "core_loop", area: "vfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Cuidar do custo de partículas em servidor cheio." },
+    { titulo: "Pacote de sons: interface, passos, impactos e ambiente", etapa: "core_loop", area: "sfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Precisa de licença de uso livre para não cair por direitos autorais." },
+    { titulo: "Ícones e componentes da interface no estilo do jogo", etapa: "conteudo", area: "ui", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Mesmo padrão visual no HUD, na loja e nos menus." },
+    { titulo: "Kit de divulgação: thumbnails, ícone e artes para criadores", etapa: "lancamento", area: "gfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Três thumbnails diferentes para testar clique na página do jogo." }
   ];
 
   var state = load();
@@ -274,13 +284,34 @@
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
+  function syncSeed(list) {
+    // mantém status, prazo e responsável do usuário e atualiza a estrutura vinda do modelo
+    seed.forEach(function (s) {
+      var cur = null;
+      for (var i = 0; i < list.length; i++) if (list[i].titulo === s.titulo) { cur = list[i]; break; }
+      if (!cur) {
+        list.push(Object.assign({ id: uid() }, s));
+      } else {
+        cur.etapa = s.etapa;
+        cur.area = s.area;
+        cur.prioridade = s.prioridade;
+        if (!cur.notas) cur.notas = s.notas;
+      }
+    });
+    // áreas antigas viram as novas
+    list.forEach(function (item) {
+      if (AREA_MAP[item.area]) item.area = AREA_MAP[item.area];
+    });
+    return list;
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return seed.map(function (e) { return Object.assign({ id: uid() }, e); });
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed) || !parsed.length) throw new Error("vazio");
-      return parsed;
+      return syncSeed(parsed);
     } catch (e) {
       return seed.map(function (o) { return Object.assign({ id: uid() }, o); });
     }
