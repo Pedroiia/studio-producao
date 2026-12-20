@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Produção do jogo</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#121519; --panel2:#171b20; --line:#232a31;
+    --fg:#e7ebef; --muted:#8d97a3; --faint:#5c6672;
+    --accent:#b8f24a; --on-accent:#0b0d10;
+    --red:#ff5f56; --amber:#ffb648; --green:#3ddc84; --blue:#5aa9ff;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .brand{display:flex;flex-direction:column;gap:4px}
+  .brand b{font-size:20px;letter-spacing:-.2px}
+  .brand span{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600;transition:.15s}
+  .btn:hover{border-color:#38424d}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red);border-color:#3a2427}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:18px 0}
+  .stat{background:var(--panel);padding:14px 16px}
+  .stat span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .stat b{display:block;font-size:26px;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+  .stat.late b{color:var(--red)} .stat.block b{color:var(--amber)} .stat.done b{color:var(--green)}
+
+  nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+  nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:11px 12px;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
+  nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .filters input[type=search]{flex:1 1 220px;min-width:180px}
+  input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13.5px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:#3d4a57}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+  .filters select{width:auto;min-width:130px}
+
+  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:180px}
+  .col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+  .col-head h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .col-head em{font-style:normal;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .col.drag{border-color:var(--accent);background:#14180f}
+  .col-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:60px}
+  .empty{color:var(--faint);font-size:12.5px;text-align:center;padding:14px 6px}
+
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;cursor:grab;transition:.12s}
+  .card:hover{border-color:#39434e;transform:translateY(-1px)}
+  .card.dragging{opacity:.45}
+  .card h4{margin:0 0 5px;font-size:13.5px;font-weight:650;line-height:1.3}
+  .card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+  .tag{background:#1d232a;border:1px solid #2a323b;border-radius:5px;padding:2px 6px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:#9fabb8}
+  .tag.hi{color:#ffd7a1;border-color:#4a3a20;background:#241c10}
+  .tag.late{color:#ffb4ae;border-color:#4a2622;background:#2a1614}
+  .tag.block{color:#ffcf8f;border-color:#4a3a20;background:#241c10}
+  .tag.ok{color:#a9f0c6;border-color:#1f4433;background:#10241a}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+
+  .list{display:flex;flex-direction:column;gap:10px}
+  .group{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+  .group > h3{margin:0;padding:11px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  .row{display:flex;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .main{flex:1;min-width:0}
+  .row .main b{display:block;font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .main span{font-size:11.5px;color:var(--muted)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+  .report{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .report pre{margin:0;white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cdd5de}
+  .checklist{display:flex;flex-direction:column;gap:10px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+  .check-item input{width:16px;height:16px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
+  .check-item label{font-size:13.5px;cursor:pointer}
+  .check-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .check-item.on{border-color:#2f4a2a;background:#12180f}
+
+  dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:0;width:min(560px,94vw)}
+  dialog::backdrop{background:#000b}
+  .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .dlg-head b{font-size:15px}
+  .dlg-body{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dlg-body .full{grid-column:1/-1}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .dlg-foot{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}
+  .dlg-foot .right{display:flex;gap:8px}
+  .hint{font-size:12px;color:var(--faint);margin:0 0 12px}
+
+  footer.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:720px){
+    .dlg-body{grid-template-columns:1fr}
+    .board{grid-auto-columns:86%}
+    .wrap{padding:14px 12px 48px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <b>Studio — Produção</b>
+      <span>Do conceito ao lançamento no Roblox</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="newBtn">+ Nova entrega</button>
+      <button class="btn ghost" id="exportBtn">Exportar</button>
+      <button class="btn ghost" id="importBtn">Importar</button>
+      <input type="file" id="fileInput" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="board">Quadro</button>
+    <button role="tab" aria-selected="false" data-view="deadlines">Prazos</button>
+    <button role="tab" aria-selected="false" data-view="report">Relatório</button>
+    <button role="tab" aria-selected="false" data-view="checklist">Checklist de lançamento</button>
+  </nav>
+
+  <section id="filters" class="filters">
+    <input type="search" id="q" placeholder="Buscar entrega, responsável, nota...">
+    <select id="fEtapa"></select>
+    <select id="fArea"></select>
+    <select id="fResp"></select>
+    <select id="fPrio"></select>
+  </section>
+
+  <main id="view"></main>
+
+  <footer class="foot">
+    <span>Dados salvos neste navegador. Exporte para backup ou para compartilhar com o time.</span>
+    <span id="saved"></span>
+  </footer>
+</div>
+
+<dialog id="dlg">
+  <form id="form" novalidate>
+    <div class="dlg-head">
+      <b id="dlgTitle">Nova entrega</b>
+      <button class="btn ghost" type="button" data-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="field full">
+        <label for="f-titulo">Entrega</label>
+        <input id="f-titulo" required maxlength="120" placeholder="Ex: Save de progresso do jogador">
+      </div>
+      <div class="field">
+        <label for="f-etapa">Etapa</label>
+        <select id="f-etapa"></select>
+      </div>
+      <div class="field">
+        <label for="f-area">Área</label>
+        <select id="f-area"></select>
+      </div>
+      <div class="field">
+        <label for="f-resp">Responsável</label>
+        <input id="f-resp" maxlength="60" placeholder="Nome do dev ou 'a definir'">
+      </div>
+      <div class="field">
+        <label for="f-prazo">Prazo</label>
+        <input id="f-prazo" type="date">
+      </div>
+      <div class="field">
+        <label for="f-status">Status</label>
+        <select id="f-status"></select>
+      </div>
+      <div class="field">
+        <label for="f-prio">Prioridade</label>
+        <select id="f-prio"></select>
+      </div>
+      <div class="field full">
+        <label for="f-bloq">Bloqueio</label>
+        <input id="f-bloq" maxlength="140" placeholder="O que está travando?">
+      </div>
+      <div class="field full">
+        <label for="f-notas">Notas e critério de aceite</label>
+        <textarea id="f-notas" rows="3" maxlength="600"></textarea>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn danger" id="delBtn" type="button" hidden>Excluir</button>
+      <div class="right">
+        <button class="btn" type="button" data-close>Cancelar</button>
+        <button class="btn primary" type="submit">Salvar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var ETAPAS = [
+    ["conceito", "Conceito"], ["prototipo", "Protótipo"], ["core_loop", "Core loop"],
+    ["conteudo", "Conteúdo"], ["beta", "Beta"], ["lancamento", "Lançamento"]
+  ];
+  var AREAS = [
+    ["programacao", "Programação"], ["arte", "Arte"], ["design", "Design"],
+    ["som", "Som"], ["marketing", "Marketing"], ["operacao", "Operação"]
+  ];
+  var STATUS = [
+    ["a_fazer", "A fazer"], ["em_andamento", "Em andamento"], ["bloqueada", "Bloqueada"],
+    ["em_revisao", "Em revisão"], ["concluida", "Concluída"]
+  ];
+  var PRIOS = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]];
+
+  var CHECK = [
+    ["Jogo estável em servidor cheio", "30+ jogadores sem travar, FPS medido, sem erro no console do servidor."],
+    ["Save de progresso testado", "Sair, trocar de servidor e voltar com a conta ainda com o progresso."],
+    ["Primeiros 5 minutos divertidos", "Teste com gente nova: entendem o que fazer sem explicação sua."],
+    ["Economia fechada", "Ganho por hora x gasto por hora definidos; nada de item quebrado de graça."],
+    ["Game passes e produtos prontos", "Preço definido, descrição escrita, compra testada com conta real."],
+    ["Analytics ligado", "Retenção D1/D7, funil da primeira sessão e receita por jogador sendo coletados."],
+    ["Ícone e thumbnails aprovados", "Testados em tamanho pequeno; é o que decide o clique."],
+    ["Descrição e tags da página", "Palavras que o público busca, primeira linha vendendo o jogo."],
+    ["Moderação em dia", "Chat, nomes e conteúdo dentro das regras do Roblox."],
+    ["Plano de divulgação", "Criadores parceiros, data e horário de lançamento combinados."],
+    ["Plantão do primeiro fim de semana", "Alguém com poder de subir correção rápida, com fila de bugs aberta."],
+    ["Plano B de servidor", "Se lotar, o que acontece: fila, mais servidores, aviso na página."]
+  ];
+
+  var KEY = "studio-producao:v1";
+  var CHECK_KEY = "studio-producao:checklist:v1";
+
+  var seed = [
+    { titulo: "Documento de uma página: público, fantasia e loop principal", etapa: "conceito", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sai do criativo. Você só aprova e trava o escopo." },
+    { titulo: "Definir escopo do MVP e o que fica fora do lançamento", etapa: "conceito", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Lista de fora de escopo assinada evita pedido novo no meio." },
+    { titulo: "Referências de jogos parecidos e o que eles cobram", etapa: "conceito", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Serve de base para preço e para o posicionamento." },
+    { titulo: "Protótipo jogável do loop principal", etapa: "prototipo", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Critério de aceite: uma partida de 5 minutos do começo ao fim." },
+    { titulo: "Identidade visual: paleta, tipografia e estilo dos assets", etapa: "prototipo", area: "arte", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
+    { titulo: "Prova de performance com 30 jogadores no mesmo servidor", etapa: "prototipo", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Mede FPS e tráfego antes de virar problema no lançamento." },
+    { titulo: "Loop completo com progressão e recompensas", etapa: "core_loop", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Save de progresso do jogador", etapa: "core_loop", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Testar perda de dado ao sair e ao trocar de servidor." },
+    { titulo: "UI base: HUD, menus e loja", etapa: "core_loop", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "" },
+    { titulo: "Som do loop principal e trilha", etapa: "core_loop", area: "som", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "baixa", bloqueio: "", notas: "" },
+    { titulo: "Conteúdo do lançamento: mapas, itens e missões", etapa: "conteudo", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Quantidade fechada junto com o escopo do MVP." },
+    { titulo: "Economia equilibrada: ganho e gasto por hora jogada", etapa: "conteudo", area: "design", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Monetização: game passes e produtos de desenvolvedor", etapa: "conteudo", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Teste fechado com 20 a 50 jogadores", etapa: "beta", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sair com lista de bugs priorizada por impacto." },
+    { titulo: "Correção dos bugs críticos do teste fechado", etapa: "beta", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Analytics: retenção, funil de primeira sessão e monetização", etapa: "beta", area: "programacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "media", bloqueio: "", notas: "Sem isso você lança no escuro." },
+    { titulo: "Página do jogo: ícone, thumbnails e descrição", etapa: "lancamento", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "É o que decide o clique. Não deixar para a última semana." },
+    { titulo: "Moderação e conformidade com as regras do Roblox", etapa: "lancamento", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Plano de lançamento: data, divulgação e criadores parceiros", etapa: "lancamento", area: "marketing", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "" },
+    { titulo: "Plantão do primeiro fim de semana com fila de correções", etapa: "lancamento", area: "operacao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Alguém de plantão com poder de subir correção rápida." }
+  ];
+
+  var state = load();
+  var view = "board";
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return seed.map(function (e) { return Object.assign({ id: uid() }, e); });
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error("vazio");
+      return parsed;
+    } catch (e) {
+      return seed.map(function (o) { return Object.assign({ id: uid() }, o); });
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      var el = document.getElementById("saved");
+      el.textContent = "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {}
+  }
+  function loadCheck() {
+    try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveCheck(obj) {
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function labelOf(pairs, key) {
+    for (var i = 0; i < pairs.length; i++) if (pairs[i][0] === key) return pairs[i][1];
+    return key || "";
+  }
+  function today() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function parseDate(s) {
+    if (!s) return null;
+    var p = s.split("-");
+    if (p.length !== 3) return null;
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function daysUntil(s) {
+    var d = parseDate(s);
+    if (!d) return null;
+    return Math.round((d - today()) / 86400000);
+  }
+  function fmtDate(s) {
+    var d = parseDate(s);
+    if (!d) return "sem prazo";
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  }
+  function isLate(e) {
+    if (e.status === "concluida") return false;
+    var n = daysUntil(e.prazo);
+    return n !== null && n < 0;
+  }
+  function filtered() {
+    var q = (document.getElementById("q").value || "").trim().toLowerCase();
+    var fe = document.getElementById("fEtapa").value;
+    var fa = document.getElementById("fArea").value;
+    var fr = document.getElementById("fResp").value;
+    var fp = document.getElementById("fPrio").value;
+    return state.filter(function (e) {
+      if (fe && e.etapa !== fe) return false;
+      if (fa && e.area !== fa) return false;
+      if (fr && (e.responsavel || "a definir") !== fr) return false;
+      if (fp && e.prioridade !== fp) return false;
+      if (q) {
+        var blob = [e.titulo, e.responsavel, e.notas, e.bloqueio, labelOf(AREAS, e.area), labelOf(ETAPAS, e.etapa)].join(" ").toLowerCase();
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function fillSelect(el, pairs, allLabel) {
+    var html = allLabel ? '<option value="">' + allLabel + "</option>" : "";
+    pairs.forEach(function (p) { html += '<option value="' + p[0] + '">' + esc(p[1]) + "</option>"; });
+    el.innerHTML = html;
+  }
+  function setupFilters() {
+    fillSelect(document.getElementById("fEtapa"), ETAPAS, "Todas as etapas");
+    fillSelect(document.getElementById("fArea"), AREAS, "Todas as áreas");
+    fillSelect(document.getElementById("fPrio"), PRIOS, "Toda prioridade");
+    var respEl = document.getElementById("fResp");
+    var names = [];
+    state.forEach(function (e) {
+      var n = e.responsavel || "a definir";
+      if (names.indexOf(n) === -1) names.push(n);
+    });
+    names.sort();
+    respEl.innerHTML = '<option value="">Todo responsável</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + "</option>";
+    }).join("");
+    fillSelect(document.getElementById("f-etapa"), ETAPAS);
+    fillSelect(document.getElementById("f-area"), AREAS);
+    fillSelect(document.getElementById("f-status"), STATUS);
+    fillSelect(document.getElementById("f-prio"), PRIOS);
+  }
+
+  function renderStats() {
+    var total = state.length;
+    var done = state.filter(function (e) { return e.status === "concluida"; }).length;
+    var late = state.filter(isLate).length;
+    var block = state.filter(function (e) { return e.status === "bloqueada" || (e.bloqueio || "").trim(); }).length;
+    var doing = state.filter(function (e) { return e.status === "em_andamento"; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("stats").innerHTML = [
+      '<div class="stat"><span>Entregas</span><b>' + total + "</b></div>",
+      '<div class="stat"><span>Progresso</span><b>' + pct + "%</b></div>",
+      '<div class="stat"><span>Em andamento</span><b>' + doing + "</b></div>",
+      '<div class="stat late"><span>Atrasadas</span><b>' + late + "</b></div>",
+      '<div class="stat block"><span>Com bloqueio</span><b>' + block + "</b></div>",
+      '<div class="stat done"><span>Concluídas</span><b>' + done + "</b></div>"
+    ].join("");
+  }
+
+  function cardHtml(e) {
+    var tags = ['<span class="tag">' + esc(labelOf(ETAPAS, e.etapa)) + "</span>"];
+    tags.push('<span class="tag">' + esc(labelOf(AREAS, e.area)) + "</span>");
+    if (e.prioridade === "alta") tags.push('<span class="tag hi">alta</span>');
+    if (isLate(e)) tags.push('<span class="tag late">' + Math.abs(daysUntil(e.prazo)) + "d atrasada</span>");
+    else if (e.prazo) tags.push('<span class="tag">' + fmtDate(e.prazo) + "</span>");
+    if ((e.bloqueio || "").trim()) tags.push('<span class="tag block">bloqueio</span>');
+    if (e.status === "concluida") tags.push('<span class="tag ok">ok</span>');
+    return '<article class="card" draggable="true" data-id="' + e.id + '">' +
+      "<h4>" + esc(e.titulo) + "</h4>" +
+      '<div class="meta">' + tags.join("") + "</div>" +
+      (e.responsavel ? '<div class="meta" style="margin-top:6px"><span class="dot" style="background:var(--faint)"></span>' + esc(e.responsavel) + "</div>" : "") +
+      "</article>";
+  }
+
+  function renderBoard() {
+    var items = filtered();
+    var html = '<div class="board">';
+    STATUS.forEach(function (s) {
+      var list = items.filter(function (e) { return e.status === s[0]; });
+      html += '<section class="col" data-status="' + s[0] + '">' +
+        '<div class="col-head"><h3>' + esc(s[1]) + "</h3><em>" + list.length + "</em></div>" +
+        '<div class="col-body">' + (list.length ? list.map(cardHtml).join("") : '<p class="empty">arraste uma entrega para cá</p>') +
+        "</div></section>";
+    });
+    html += "</div>";
+    if (!items.length) html += '<p class="hint" style="margin-top:14px">Nenhuma entrega com esses filtros.</p>';
+    return html;
+  }
+
+  function renderDeadlines() {
+    var items = filtered();
+    var buckets = [
+      ["Atrasadas", items.filter(isLate), "var(--red)"],
+      ["Hoje e amanhã", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n >= 0 && n <= 1; }), "var(--amber)"],
+      ["Próximos 7 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n > 1 && n <= 7; }), "var(--fg)"],
+      ["Próximos 30 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n > 7 && n <= 30; }), "var(--muted)"],
+      ["Sem prazo definido", items.filter(function (e) { return !e.prazo && e.status !== "concluida"; }), "var(--faint)"]
+    ];
+    var html = '<div class="list">';
+    buckets.forEach(function (b) {
+      if (!b[1].length) return;
+      html += '<div class="group"><h3><span>' + b[0] + "</span><span>" + b[1].length + "</span></h3>";
+      b[1].sort(function (x, y) { return (x.prazo || "9999") < (y.prazo || "9999") ? -1 : 1; });
+      b[1].forEach(function (e) {
+        html += '<div class="row" data-id="' + e.id + '">' +
+          '<div class="main"><b>' + esc(e.titulo) + "</b><span>" + esc(labelOf(ETAPAS, e.etapa)) + " · " + esc(labelOf(AREAS, e.area)) + " · " + esc(e.responsavel || "a definir") + "</span></div>" +
+          '<div class="date" style="color:' + b[2] + '">' + (e.prazo ? fmtDate(e.prazo) : "—") + "</div>" +
+          "</div>";
+      });
+      html += "</div>";
+    });
+    html += "</div>";
+    if (html === '<div class="list"></div>') html = '<p class="hint">Nenhuma entrega com esses filtros.</p>';
+    return html;
+  }
+
+  function buildReport() {
+    var total = state.length;
+    var done = state.filter(function (e) { return e.status === "concluida"; }).length;
+    var late = state.filter(isLate);
+    var doing = state.filter(function (e) { return e.status === "em_andamento"; });
+    var blocked = state.filter(function (e) { return (e.bloqueio || "").trim() || e.status === "bloqueada"; });
+    var week = state.filter(function (e) {
+      var n = daysUntil(e.prazo);
+      return e.status !== "concluida" && n !== null && n >= 0 && n <= 7;
+    });
+    var lines = [];
+    lines.push("RELATÓRIO DA SEMANA — STUDIO ROBLOX");
+    lines.push(new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }));
+    lines.push("");
+    lines.push("Progresso: " + done + " de " + total + " entregas concluídas (" + (total ? Math.round((done / total) * 100) : 0) + "%).");
+    lines.push("Em andamento: " + doing.length + ".");
+    lines.push("");
+    lines.push("ATRASADAS (" + late.length + ")");
+    if (!late.length) lines.push("- nenhuma");
+    late.forEach(function (e) {
+      lines.push("- " + e.titulo + " | " + (e.responsavel || "a definir") + " | " + Math.abs(daysUntil(e.prazo)) + " dias de atraso");
+    });
+    lines.push("");
+    lines.push("BLOQUEIOS (" + blocked.length + ")");
+    if (!blocked.length) lines.push("- nenhum");
+    blocked.forEach(function (e) {
+      lines.push("- " + e.titulo + " | " + (e.bloqueio || "marcada como bloqueada"));
+    });
+    lines.push("");
+    lines.push("VENCE NOS PRÓXIMOS 7 DIAS (" + week.length + ")");
+    if (!week.length) lines.push("- nada marcado");
+    week.forEach(function (e) {
+      lines.push("- " + fmtDate(e.prazo) + " | " + e.titulo + " | " + (e.responsavel || "a definir"));
+    });
+    lines.push("");
+    lines.push("SEM PRAZO (" + state.filter(function (e) { return !e.prazo && e.status !== "concluida"; }).length + ")");
+    state.filter(function (e) { return !e.prazo && e.status !== "concluida"; }).slice(0, 8).forEach(function (e) {
+      lines.push("- " + e.titulo + " (" + labelOf(ETAPAS, e.etapa) + ")");
+    });
+    return lines.join("\n");
+  }
+
+  function renderReport() {
+    return '<div class="report"><div class="row" style="border:0;padding:0 0 12px">' +
+      '<div class="main"><b>Relatório pronto para copiar</b><span>Atualiza com o estado atual do quadro.</span></div>' +
+      '<button class="btn primary" id="copyBtn">Copiar</button></div>' +
+      "<pre>" + esc(buildReport()) + "</pre></div>";
+  }
+
+  function renderChecklist() {
+    var done = loadCheck();
+    var total = CHECK.length;
+    var count = CHECK.filter(function (_, i) { return done[i]; }).length;
+    var html = '<p class="hint">' + count + " de " + total + " itens prontos. É o que separa jogo pronto de jogo que morre na praia.</p>" +
+      '<div class="checklist">';
+    CHECK.forEach(function (item, i) {
+      html += '<div class="check-item' + (done[i] ? " on" : "") + '">' +
+        '<input type="checkbox" id="ck' + i + '" data-i="' + i + '"' + (done[i] ? " checked" : "") + ">" +
+        '<label for="ck' + i + '">' + esc(item[0]) + "<small>" + esc(item[1]) + "</small></label></div>";
+    });
+    html += "</div>";
+    return html;
+  }
+
+  function render() {
+    renderStats();
+    var host = document.getElementById("view");
+    if (view === "board") host.innerHTML = renderBoard();
+    else if (view === "deadlines") host.innerHTML = renderDeadlines();
+    else if (view === "report") host.innerHTML = renderReport();
+    else host.innerHTML = renderChecklist();
+    document.getElementById("filters").hidden = view === "checklist";
+  }
+
+  function openDialog(item) {
+    var dlg = document.getElementById("dlg");
+    document.getElementById("dlgTitle").textContent = item ? "Editar entrega" : "Nova entrega";
+    document.getElementById("f-titulo").value = item ? item.titulo : "";
+    document.getElementById("f-etapa").value = item ? item.etapa : "conceito";
+    document.getElementById("f-area").value = item ? item.area : "programacao";
+    document.getElementById("f-resp").value = item ? (item.responsavel || "") : "a definir";
+    document.getElementById("f-prazo").value = item ? (item.prazo || "") : "";
+    document.getElementById("f-status").value = item ? item.status : "a_fazer";
+    document.getElementById("f-prio").value = item ? item.prioridade : "media";
+    document.getElementById("f-bloq").value = item ? (item.bloqueio || "") : "";
+    document.getElementById("f-notas").value = item ? (item.notas || "") : "";
+    document.getElementById("delBtn").hidden = !item;
+    dlg.dataset.id = item ? item.id : "";
+    dlg.showModal();
+  }
+
+  function upsert() {
+    var dlg = document.getElementById("dlg");
+    var id = dlg.dataset.id;
+    var data = {
+      titulo: document.getElementById("f-titulo").value.trim(),
+      etapa: document.getElementById("f-etapa").value,
+      area: document.getElementById("f-area").value,
+      responsavel: document.getElementById("f-resp").value.trim() || "a definir",
+      prazo: document.getElementById("f-prazo").value,
+      status: document.getElementById("f-status").value,
+      prioridade: document.getElementById("f-prio").value,
+      bloqueio: document.getElementById("f-bloq").value.trim(),
+      notas: document.getElementById("f-notas").value.trim()
+    };
+    if (!data.titulo) return;
+    if (id) {
+      state = state.map(function (e) { return e.id === id ? Object.assign({}, e, data) : e; });
+    } else {
+      state.push(Object.assign({ id: uid() }, data));
+    }
+    save(); setupFilters(); render();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tab = ev.target.closest("nav.tabs button");
+    if (tab) {
+      view = tab.dataset.view;
+      Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) {
+        b.setAttribute("aria-selected", b === tab ? "true" : "false");
+      });
+      render();
+      return;
+    }
+    var card = ev.target.closest(".card");
+    if (card) {
+      var item = state.find(function (e) { return e.id === card.dataset.id; });
+      if (item) openDialog(item);
+      return;
+    }
+    var row = ev.target.closest(".row[data-id]");
+    if (row) {
+      var it = state.find(function (e) { return e.id === row.dataset.id; });
+      if (it) openDialog(it);
+      return;
+    }
+    if (ev.target.closest("[data-close]")) { document.getElementById("dlg").close(); return; }
+    if (ev.target.id === "newBtn") { openDialog(null); return; }
+    if (ev.target.id === "copyBtn") {
+      var text = buildReport();
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      ev.target.textContent = "Copiado";
+      setTimeout(function () { ev.target.textContent = "Copiar"; }, 1600);
+      return;
+    }
+    if (ev.target.id === "exportBtn") {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "studio-entregas.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
+    if (ev.target.id === "importBtn") { document.getElementById("fileInput").click(); return; }
+  });
+
+  document.getElementById("delBtn").addEventListener("click", function () {
+    var id = document.getElementById("dlg").dataset.id;
+    if (!id) return;
+    state = state.filter(function (e) { return e.id !== id; });
+    save(); setupFilters(); render();
+    document.getElementById("dlg").close();
+  });
+
+  document.getElementById("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var titulo = document.getElementById("f-titulo");
+    if (!titulo.value.trim()) { titulo.focus(); return; }
+    upsert();
+    document.getElementById("dlg").close();
+  });
+
+  document.getElementById("fileInput").addEventListener("change", function (ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed)) throw new Error("formato");
+        state = parsed.map(function (e) {
+          return {
+            id: e.id || uid(), titulo: String(e.titulo || "Sem título"), etapa: e.etapa || "conceito",
+            area: e.area || "programacao", responsavel: e.responsavel || "a definir", prazo: e.prazo || "",
+            status: e.status || "a_fazer", prioridade: e.prioridade || "media", bloqueio: e.bloqueio || "", notas: e.notas || ""
+          };
+        });
+        save(); setupFilters(); render();
+      } catch (err) { alert("Arquivo inválido. Use o JSON exportado por esta página."); }
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+
+  document.getElementById("view").addEventListener("change", function (ev) {
+    if (ev.target.matches('input[type="checkbox"][data-i]')) {
+      var obj = loadCheck();
+      obj[ev.target.dataset.i] = ev.target.checked;
+      saveCheck(obj);
+      ev.target.closest(".check-item").classList.toggle("on", ev.target.checked);
+      render();
+    }
+  });
+
+  ["q", "fEtapa", "fArea", "fResp", "fPrio"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", render);
+    document.getElementById(id).addEventListener("change", render);
+  });
+
+  var dragId = null;
+  document.getElementById("view").addEventListener("dragstart", function (ev) {
+    var card = ev.target.closest(".card");
+    if (!card) return;
+    dragId = card.dataset.id;
+    card.classList.add("dragging");
+    ev.dataTransfer.effectAllowed = "move";
+    try { ev.dataTransfer.setData("text/plain", dragId); } catch (e) {}
+  });
+  document.getElementById("view").addEventListener("dragend", function (ev) {
+    var card = ev.target.closest(".card");
+    if (card) card.classList.remove("dragging");
+    Array.prototype.forEach.call(document.querySelectorAll(".col"), function (c) { c.classList.remove("drag"); });
+  });
+  document.getElementById("view").addEventListener("dragover", function (ev) {
+    var col = ev.target.closest(".col");
+    if (!col) return;
+    ev.preventDefault();
+    Array.prototype.forEach.call(document.querySelectorAll(".col"), function (c) { c.classList.remove("drag"); });
+    col.classList.add("drag");
+  });
+  document.getElementById("view").addEventListener("drop", function (ev) {
+    var col = ev.target.closest(".col");
+    if (!col || !dragId) return;
+    ev.preventDefault();
+    var status = col.dataset.status;
+    state = state.map(function (e) { return e.id === dragId ? Object.assign({}, e, { status: status }) : e; });
+    dragId = null;
+    save(); render();
+  });
+
+  setupFilters();
+  render();
+  save();
+})();
+</script>
+</body>
+</html>
