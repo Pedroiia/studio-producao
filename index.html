@@ -2,194 +2,235 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio — Produção do jogo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio — Produção</title>
 <style>
   :root{
-    --bg:#0b0d10; --panel:#121519; --panel2:#171b20; --line:#232a31;
-    --fg:#e7ebef; --muted:#8d97a3; --faint:#5c6672;
-    --accent:#b8f24a; --on-accent:#0b0d10;
-    --red:#ff5f56; --amber:#ffb648; --green:#3ddc84; --blue:#5aa9ff;
-    --r:10px;
+    --bg:#0e1116; --panel:#151a21; --panel-2:#1a2029; --line:#232b36; --line-2:#2c3643;
+    --text:#e8ecf2; --muted:#93a0b0; --faint:#63707f;
+    --accent:#4f8cff; --ok:#2fbf71; --warn:#f0b429; --bad:#ef5350;
+    --r:12px; --r-sm:9px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--fg);
-    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit;color:inherit}
-  button{cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3,h4,p{margin:0}
+  a{color:var(--accent)}
+  .num{font-variant-numeric:tabular-nums}
 
-  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
-  .brand{display:flex;flex-direction:column;gap:4px}
-  .brand b{font-size:20px;letter-spacing:-.2px}
-  .brand span{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
-
-  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600;transition:.15s}
-  .btn:hover{border-color:#38424d}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-  .btn.primary:hover{filter:brightness(1.06)}
+  /* topo */
+  .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:rgba(14,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .icon-btn{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer}
+  .icon-btn:hover{border-color:var(--line-2);background:var(--panel-2)}
+  .icon-btn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round}
+  .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .brand b{font-size:14.5px;letter-spacing:-.01em;white-space:nowrap}
+  .brand span{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+  .btn:hover{border-color:var(--line-2);background:var(--panel-2)}
+  .btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
   .btn.ghost{background:transparent}
-  .btn.danger{color:var(--red);border-color:#3a2427}
+  .btn.sm{height:32px;padding:0 10px;font-size:12.5px}
 
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:18px 0}
-  .stat{background:var(--panel);padding:14px 16px}
-  .stat span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-  .stat b{display:block;font-size:26px;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
-  .stat.late b{color:var(--red)} .stat.block b{color:var(--amber)} .stat.done b{color:var(--green)}
+  /* menu lateral */
+  .scrim{position:fixed;inset:0;background:rgba(4,6,9,.62);opacity:0;pointer-events:none;transition:opacity .16s;z-index:40}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  .nav{position:fixed;top:0;left:0;bottom:0;width:248px;background:var(--panel);border-right:1px solid var(--line);z-index:50;transform:translateX(-100%);transition:transform .18s ease;display:flex;flex-direction:column;padding:16px 12px}
+  body.nav-open .nav{transform:none}
+  .nav-title{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);padding:4px 10px 12px}
+  .nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted);text-align:left}
+  .nav button:hover{background:var(--panel-2);color:var(--text)}
+  .nav button[aria-current="true"]{background:rgba(79,140,255,.14);color:#cfe0ff}
+  .nav button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+  .nav button em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .nav-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
+  .nav-foot .btn{justify-content:center}
+  #saved{font-size:11px;color:var(--faint);text-align:center;min-height:14px}
 
-  nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
-  nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:11px 12px;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
-  nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+  /* conteúdo */
+  main{max-width:1080px;margin:0 auto;padding:18px 14px 64px}
+  .view-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .view-head h1{font-size:19px;letter-spacing:-.015em}
+  .view-head p{font-size:12.5px;color:var(--muted)}
+  .view-head .grow{flex:1}
 
-  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .filters input[type=search]{flex:1 1 220px;min-width:180px}
-  input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13.5px;outline:none;width:100%}
-  input:focus,select:focus,textarea:focus{border-color:#3d4a57}
-  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
-  .filters select{width:auto;min-width:130px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  .card-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .card-h h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+  .card-h em{font-style:normal;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .card-h .grow{flex:1}
 
-  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
-  .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:180px}
-  .col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
-  .col-head h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .col-head em{font-style:normal;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-  .col.drag{border-color:var(--accent);background:#14180f}
-  .col-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:60px}
-  .empty{color:var(--faint);font-size:12.5px;text-align:center;padding:14px 6px}
+  /* visão geral */
+  .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:18px;margin-bottom:14px}
+  .ring{position:relative;width:104px;height:104px;flex:0 0 auto}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:750;letter-spacing:-.02em}
+  .hero-info{flex:1;min-width:220px}
+  .hero-info h2{font-size:17px;letter-spacing:-.01em;margin-bottom:4px}
+  .hero-info p{font-size:12.5px;color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 10px}
+  .kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .kpi span{font-size:11px;color:var(--muted)}
+  .kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.ok b{color:var(--ok)}
 
-  .card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;cursor:grab;transition:.12s}
-  .card:hover{border-color:#39434e;transform:translateY(-1px)}
-  .card.dragging{opacity:.45}
-  .card h4{margin:0 0 5px;font-size:13.5px;font-weight:650;line-height:1.3}
-  .card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
-  .tag{background:#1d232a;border:1px solid #2a323b;border-radius:5px;padding:2px 6px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:#9fabb8}
-  .tag.hi{color:#ffd7a1;border-color:#4a3a20;background:#241c10}
-  .tag.late{color:#ffb4ae;border-color:#4a2622;background:#2a1614}
-  .tag.block{color:#ffcf8f;border-color:#4a3a20;background:#241c10}
-  .tag.ok{color:#a9f0c6;border-color:#1f4433;background:#10241a}
-  .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
-
-  .list{display:flex;flex-direction:column;gap:10px}
-  .group{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
-  .group > h3{margin:0;padding:11px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
-  .row{display:flex;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stack{display:grid;gap:14px}
+  .rows{padding:4px 0}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
   .row:last-child{border-bottom:0}
+  .row:hover{background:var(--panel-2)}
   .row .main{flex:1;min-width:0}
-  .row .main b{display:block;font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row .main span{font-size:11.5px;color:var(--muted)}
-  .row .date{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);white-space:nowrap}
-  .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-  .area-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .area-head{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
-  .area-head .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .area-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
-  .area-head .num{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
-  .area-head .num b{color:var(--text);font-size:14px}
-  .bar{height:6px;border-radius:99px;background:#20262d;margin-top:10px;overflow:hidden;display:flex}
-  .bar i{display:block;height:100%}
-  .bar .done{background:var(--ok)}
-  .bar .doing{background:var(--accent)}
-  .bar .late{background:var(--danger)}
-  .area-flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-  .area-flag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:5px;background:#1e242b;color:var(--muted)}
-  .area-flag.late{background:rgba(255,92,92,.14);color:#ff8f8f}
-  .area-flag.block{background:rgba(255,184,77,.14);color:#ffc670}
-  .area-flag.ok{background:rgba(67,209,124,.14);color:#7de3a5}
-  .area-empty{padding:18px 16px;font-size:12.5px;color:var(--faint)}
-  .area-list .row{padding:10px 16px}
-  .area-list .row .main b{font-size:12.8px}
-  .area-list .dot{width:7px;height:7px;border-radius:99px;flex:0 0 auto}
-  .area-next{padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
-  .area-next b{color:var(--text);font-weight:650}
-  @media (max-width:640px){ .areas{grid-template-columns:1fr} }
+  .row .main b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .main span{font-size:11.5px;color:var(--faint)}
+  .row .when{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .when.bad{color:var(--bad);font-weight:650}
+  .empty{padding:18px 14px;color:var(--faint);font-size:12.5px}
 
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--faint)}
+  .dot.a_fazer{background:var(--faint)} .dot.em_andamento{background:var(--warn)}
+  .dot.bloqueada{background:var(--bad)} .dot.em_revisao{background:var(--accent)} .dot.concluida{background:var(--ok)}
 
-  .report{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-  .report pre{margin:0;white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cdd5de}
-  .checklist{display:flex;flex-direction:column;gap:10px}
-  .check-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
-  .check-item input{width:16px;height:16px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
-  .check-item label{font-size:13.5px;cursor:pointer}
-  .check-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
-  .check-item.on{border-color:#2f4a2a;background:#12180f}
+  /* barras por área */
+  .abar{display:grid;grid-template-columns:132px 1fr 74px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .abar:last-child{border-bottom:0}
+  .abar:hover{background:var(--panel-2)}
+  .abar .name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{height:7px;border-radius:99px;background:#222a34;overflow:hidden;display:flex}
+  .track i{display:block;height:100%}
+  .track .d{background:var(--ok)} .track .g{background:var(--warn)} .track .l{background:var(--bad)}
+  .abar .val{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 
-  dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:0;width:min(560px,94vw)}
-  dialog::backdrop{background:#000b}
-  .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
-  .dlg-head b{font-size:15px}
-  .dlg-body{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .dlg-body .full{grid-column:1/-1}
-  .field{display:flex;flex-direction:column;gap:5px}
-  .field label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-  .dlg-foot{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}
-  .dlg-foot .right{display:flex;gap:8px}
-  .hint{font-size:12px;color:var(--faint);margin:0 0 12px}
+  /* filtros */
+  .filters{display:none;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filters.open{display:flex}
+  .filters input[type=search]{flex:1 1 200px;min-width:160px}
+  input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  .filters select{width:auto;min-width:128px}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--line-2)}
+  .chip b{color:var(--accent)}
 
-  footer.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  /* quadro */
+  .board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:120px}
+  .col-head{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+  .col-head h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .col-head em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .col-body{padding:8px;display:grid;gap:8px;align-content:start;min-height:64px;flex:1}
+  .col.over{border-color:var(--accent);background:rgba(79,140,255,.06)}
+  .kcard{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;cursor:pointer}
+  .kcard:hover{border-color:var(--line-2)}
+  .kcard h4{font-size:12.8px;font-weight:600;line-height:1.35}
+  .kcard .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .tag{font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:99px;background:#212933;color:var(--muted);white-space:nowrap}
+  .tag.hi{background:rgba(240,180,41,.16);color:#f3c457}
+  .tag.late{background:rgba(239,83,80,.16);color:#ff8b88}
+  .tag.block{background:rgba(239,83,80,.12);color:#ff9a97}
+  .tag.ok{background:rgba(47,191,113,.16);color:#5fd79a}
+  .kcard .who{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;color:var(--faint)}
 
-  @media (max-width:720px){
-    .dlg-body{grid-template-columns:1fr}
-    .board{grid-auto-columns:86%}
-    .wrap{padding:14px 12px 48px}
+  /* áreas */
+  .areas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .apanel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .apanel-h{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .apanel-h .t{display:flex;align-items:center;gap:8px}
+  .apanel-h .t b{font-size:13.5px}
+  .apanel-h .t em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .apanel-h .track{margin-top:9px}
+  .flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .apanel .row{padding:9px 14px}
+  .apanel .row .main b{font-size:12.5px}
+
+  /* relatório e checklist */
+  .report{padding:14px}
+  .report pre{white-space:pre-wrap;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3;margin:0}
+  .check-item{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .check-item:last-child{border-bottom:0}
+  .check-item:hover{background:var(--panel-2)}
+  .check-item input{margin-top:2px;width:17px;height:17px;accent-color:var(--ok);flex:0 0 auto}
+  .check-item .t{font-size:13px;font-weight:600}
+  .check-item .d{font-size:11.5px;color:var(--faint);margin-top:2px}
+  .check-item.done .t{text-decoration:line-through;color:var(--faint)}
+
+  /* dialog */
+  dialog{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(560px,94vw)}
+  dialog::backdrop{background:rgba(4,6,9,.66)}
+  .dlg-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .dlg-h b{font-size:14.5px} .dlg-h .grow{flex:1}
+  .dlg-b{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:11px;max-height:66vh;overflow:auto}
+  .field{display:grid;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:11.5px;color:var(--muted);font-weight:600}
+  .dlg-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+  .dlg-f .grow{flex:1}
+  .danger{color:#ff8b88}
+  .err{color:#ff8b88;font-size:12px;padding:0 16px 10px}
+
+  @media(min-width:960px){
+    body{padding-left:248px}
+    .nav{transform:none}
+    .scrim{display:none}
+    #menuBtn{display:none}
+  }
+  @media(max-width:820px){
+    .grid2,.areas{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .board{grid-template-columns:repeat(5,minmax(78vw,1fr))}
+    .abar{grid-template-columns:104px 1fr 62px}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <b>Studio — Produção</b>
-      <span>Do conceito ao lançamento no Roblox</span>
-    </div>
-    <div class="top-actions">
-      <button class="btn primary" id="newBtn">+ Nova entrega</button>
-      <button class="btn ghost" id="exportBtn">Exportar</button>
-      <button class="btn ghost" id="importBtn">Importar</button>
-      <input type="file" id="fileInput" accept="application/json" hidden>
-    </div>
-  </header>
+<header class="bar">
+  <button class="icon-btn" id="menuBtn" aria-label="Abrir menu">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand"><b>Studio — Produção</b><span id="barSub">visão geral</span></div>
+  <div class="spacer"></div>
+  <button class="btn primary" id="newBtn">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span class="hide-sm">Nova entrega</span>
+  </button>
+</header>
 
-  <section class="stats" id="stats"></section>
-
-  <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-view="board">Quadro</button>
-    <button role="tab" aria-selected="false" data-view="areas">Áreas</button>
-    <button role="tab" aria-selected="false" data-view="deadlines">Prazos</button>
-    <button role="tab" aria-selected="false" data-view="report">Relatório</button>
-    <button role="tab" aria-selected="false" data-view="checklist">Checklist de lançamento</button>
+<div class="scrim" id="scrim"></div>
+<aside class="nav" id="nav" aria-label="Navegação">
+  <div class="nav-title">Produção do jogo</div>
+  <nav id="navList">
+    <button data-view="overview" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Visão geral</button>
+    <button data-view="board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Quadro<em id="navBoard"></em></button>
+    <button data-view="areas"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Áreas<em id="navAreas"></em></button>
+    <button data-view="deadlines"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Prazos<em id="navLate"></em></button>
+    <button data-view="report"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Relatório</button>
+    <button data-view="checklist"><svg viewBox="0 0 24 24"><path d="M4 12l4 4L20 6"/></svg>Lançamento<em id="navCheck"></em></button>
   </nav>
-
-  <section id="filters" class="filters">
-    <input type="search" id="q" placeholder="Buscar entrega, responsável, nota...">
-    <select id="fEtapa"></select>
-    <select id="fArea"></select>
-    <select id="fResp"></select>
-    <select id="fPrio"></select>
-  </section>
-
-  <main id="view"></main>
-
-  <footer class="foot">
-    <span>Dados salvos neste navegador. Exporte para backup ou para compartilhar com o time.</span>
+  <div class="nav-foot">
+    <button class="btn ghost sm" id="exportBtn">Exportar JSON</button>
+    <button class="btn ghost sm" id="importBtn">Importar JSON</button>
+    <input type="file" id="fileInput" accept="application/json" hidden>
     <span id="saved"></span>
-  </footer>
-</div>
+  </div>
+</aside>
+
+<main id="view"></main>
 
 <dialog id="dlg">
   <form id="form" novalidate>
-    <div class="dlg-head">
-      <b id="dlgTitle">Nova entrega</b>
-      <button class="btn ghost" type="button" data-close aria-label="Fechar">✕</button>
+    <div class="dlg-h">
+      <b id="dlgTitle">Nova entrega</b><div class="grow"></div>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <div class="dlg-body">
+    <div class="dlg-b">
       <div class="field full">
         <label for="f-titulo">Entrega</label>
-        <input id="f-titulo" required maxlength="120" placeholder="Ex: Save de progresso do jogador">
+        <input id="f-titulo" maxlength="120" placeholder="Ex: Save de progresso do jogador">
       </div>
       <div class="field">
         <label for="f-etapa">Etapa</label>
@@ -216,44 +257,29 @@
         <select id="f-prio"></select>
       </div>
       <div class="field full">
-        <label for="f-bloq">Bloqueio</label>
-        <input id="f-bloq" maxlength="140" placeholder="O que está travando?">
+        <label for="f-bloqueio">Bloqueio</label>
+        <input id="f-bloqueio" maxlength="120" placeholder="O que está travando (deixe vazio se nada)">
       </div>
       <div class="field full">
         <label for="f-notas">Notas e critério de aceite</label>
-        <textarea id="f-notas" rows="3" maxlength="600"></textarea>
+        <textarea id="f-notas" rows="3" maxlength="400"></textarea>
       </div>
+      <p class="err" id="formErr" hidden></p>
     </div>
-    <div class="dlg-foot">
-      <button class="btn danger" id="delBtn" type="button" hidden>Excluir</button>
-      <div class="right">
-        <button class="btn" type="button" data-close>Cancelar</button>
-        <button class="btn primary" type="submit">Salvar</button>
-      </div>
+    <div class="dlg-f">
+      <button class="btn danger" type="button" id="delBtn">Excluir</button>
+      <div class="grow"></div>
+      <button class="btn ghost" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="submit">Salvar</button>
     </div>
   </form>
 </dialog>
-
 <script>
-(function () {
-  "use strict";
-
-  var ETAPAS = [
-    ["conceito", "Conceito"], ["prototipo", "Protótipo"], ["core_loop", "Core loop"],
-    ["conteudo", "Conteúdo"], ["beta", "Beta"], ["lancamento", "Lançamento"]
-  ];
-  var AREAS = [
-    ["builder", "Builder"], ["programacao", "Programação"], ["modelagem", "Modelagem"],
-    ["animacao", "Animação"], ["vfx", "VFX"], ["sfx", "SFX"], ["ui", "UI"],
-    ["gfx", "GFX & Ilustração"], ["producao", "Produção"]
-  ];
-  // áreas antigas viram as novas, para não perder o que já estava salvo no navegador
-  var AREA_MAP = { arte: "gfx", design: "ui", som: "sfx", marketing: "producao", operacao: "producao" };
-  var STATUS = [
-    ["a_fazer", "A fazer"], ["em_andamento", "Em andamento"], ["bloqueada", "Bloqueada"],
-    ["em_revisao", "Em revisão"], ["concluida", "Concluída"]
-  ];
-  var PRIOS = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]];
+  var ETAPAS = [["conceito","Conceito"],["prototipo","Protótipo"],["core_loop","Core loop"],["conteudo","Conteúdo"],["beta","Beta"],["lancamento","Lançamento"]];
+  var AREAS = [["builder","Builder"],["programacao","Programação"],["modelagem","Modelagem"],["animacao","Animação"],["vfx","VFX"],["sfx","SFX"],["ui","UI"],["gfx","GFX & Ilustração"],["producao","Produção"]];
+  var STATUS = [["a_fazer","A fazer"],["em_andamento","Em andamento"],["bloqueada","Bloqueada"],["em_revisao","Em revisão"],["concluida","Concluída"]];
+  var PRIOS = [["alta","Alta"],["media","Média"],["baixa","Baixa"]];
+  var AREA_MAP = { arte:"gfx", design:"ui", som:"sfx", marketing:"producao", operacao:"producao" };
 
   var CHECK = [
     ["Jogo estável em servidor cheio", "30+ jogadores sem travar, FPS medido, sem erro no console do servidor."],
@@ -272,6 +298,7 @@
 
   var KEY = "studio-producao:v1";
   var CHECK_KEY = "studio-producao:checklist:v1";
+  var VIEW_KEY = "studio-producao:view:v1";
 
   var seed = [
     { titulo: "Documento de uma página: público, fantasia e loop principal", etapa: "conceito", area: "producao", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Sai do criativo. Você só aprova e trava o escopo." },
@@ -303,76 +330,33 @@
     { titulo: "Kit de divulgação: thumbnails, ícone e artes para criadores", etapa: "lancamento", area: "gfx", responsavel: "a definir", prazo: "", status: "a_fazer", prioridade: "alta", bloqueio: "", notas: "Três thumbnails diferentes para testar clique na página do jogo." }
   ];
 
-  var state = load();
-  var view = "board";
+  var state = [];
+  var view = "overview";
+  var filtersOpen = false;
+  var editingId = null;
 
   function uid() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  }
-  function syncSeed(list) {
-    // mantém status, prazo e responsável do usuário e atualiza a estrutura vinda do modelo
-    seed.forEach(function (s) {
-      var cur = null;
-      for (var i = 0; i < list.length; i++) if (list[i].titulo === s.titulo) { cur = list[i]; break; }
-      if (!cur) {
-        list.push(Object.assign({ id: uid() }, s));
-      } else {
-        cur.etapa = s.etapa;
-        cur.area = s.area;
-        cur.prioridade = s.prioridade;
-        if (!cur.notas) cur.notas = s.notas;
-      }
-    });
-    // áreas antigas viram as novas
-    list.forEach(function (item) {
-      if (AREA_MAP[item.area]) item.area = AREA_MAP[item.area];
-    });
-    return list;
-  }
-
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return seed.map(function (e) { return Object.assign({ id: uid() }, e); });
-      var parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed) || !parsed.length) throw new Error("vazio");
-      return syncSeed(parsed);
-    } catch (e) {
-      return seed.map(function (o) { return Object.assign({ id: uid() }, o); });
-    }
-  }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      var el = document.getElementById("saved");
-      el.textContent = "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    } catch (e) {}
-  }
-  function loadCheck() {
-    try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch (e) { return {}; }
-  }
-  function saveCheck(obj) {
-    try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch (e) {}
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id" + Math.random().toString(36).slice(2);
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
     });
   }
   function labelOf(pairs, key) {
     for (var i = 0; i < pairs.length; i++) if (pairs[i][0] === key) return pairs[i][1];
     return key || "";
   }
-  function today() {
-    var d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }
   function parseDate(s) {
     if (!s) return null;
-    var p = s.split("-");
+    var p = String(s).split("-");
     if (p.length !== 3) return null;
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function today() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
   }
   function daysUntil(s) {
     var d = parseDate(s);
@@ -389,444 +373,582 @@
     var n = daysUntil(e.prazo);
     return n !== null && n < 0;
   }
+  function isBlocked(e) {
+    return !!(e.bloqueio || "").trim() || e.status === "bloqueada";
+  }
+  function isDone(e) { return e.status === "concluida"; }
+  function progressOf(items) {
+    if (!items.length) return 0;
+    return Math.round((items.filter(isDone).length / items.length) * 100);
+  }
+  function byPrazo(a, b) {
+    var na = daysUntil(a.prazo), nb = daysUntil(b.prazo);
+    if (na === null && nb === null) return (a.titulo || "").localeCompare(b.titulo || "");
+    if (na === null) return 1;
+    if (nb === null) return -1;
+    return na - nb;
+  }
+
+  function normalize(e) {
+    return {
+      id: e.id || uid(),
+      titulo: String(e.titulo || "Sem título"),
+      etapa: e.etapa || "conceito",
+      area: AREA_MAP[e.area] || e.area || "producao",
+      responsavel: e.responsavel || "a definir",
+      prazo: e.prazo || "",
+      status: e.status || "a_fazer",
+      prioridade: e.prioridade || "media",
+      bloqueio: e.bloqueio || "",
+      notas: e.notas || ""
+    };
+  }
+  function seedList() {
+    return seed.map(function (e) { return normalize(e); });
+  }
+  function load() {
+    var items = null;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) items = parsed.map(normalize);
+      }
+    } catch (err) { items = null; }
+    if (!items) return seedList();
+    // mantém o que o usuário editou e sincroniza a estrutura das entregas do modelo
+    seed.forEach(function (s) {
+      var cur = null;
+      for (var i = 0; i < items.length; i++) if (items[i].titulo === s.titulo) { cur = items[i]; break; }
+      if (!cur) { items.push(normalize(s)); return; }
+      cur.etapa = s.etapa;
+      cur.area = s.area;
+      cur.prioridade = s.prioridade;
+      if (!cur.notas) cur.notas = s.notas || "";
+    });
+    return items;
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      var el = document.getElementById("saved");
+      if (el) {
+        el.textContent = "salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        clearTimeout(save._t);
+        save._t = setTimeout(function () { el.textContent = ""; }, 2400);
+      }
+    } catch (err) {}
+  }
+  function loadCheck() {
+    try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveCheck(o) {
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  function readFilters() {
+    function v(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+    return { q: (v("q") || "").trim().toLowerCase(), etapa: v("fEtapa"), area: v("fArea"), resp: v("fResp"), prio: v("fPrio") };
+  }
   function filtered() {
-    var q = (document.getElementById("q").value || "").trim().toLowerCase();
-    var fe = document.getElementById("fEtapa").value;
-    var fa = document.getElementById("fArea").value;
-    var fr = document.getElementById("fResp").value;
-    var fp = document.getElementById("fPrio").value;
+    var f = readFilters();
     return state.filter(function (e) {
-      if (fe && e.etapa !== fe) return false;
-      if (fa && e.area !== fa) return false;
-      if (fr && (e.responsavel || "a definir") !== fr) return false;
-      if (fp && e.prioridade !== fp) return false;
-      if (q) {
+      if (f.etapa && e.etapa !== f.etapa) return false;
+      if (f.area && e.area !== f.area) return false;
+      if (f.resp && (e.responsavel || "a definir") !== f.resp) return false;
+      if (f.prio && e.prioridade !== f.prio) return false;
+      if (f.q) {
         var blob = [e.titulo, e.responsavel, e.notas, e.bloqueio, labelOf(AREAS, e.area), labelOf(ETAPAS, e.etapa)].join(" ").toLowerCase();
-        if (blob.indexOf(q) === -1) return false;
+        if (blob.indexOf(f.q) === -1) return false;
       }
       return true;
     });
   }
-
-  function fillSelect(el, pairs, allLabel) {
-    var html = allLabel ? '<option value="">' + allLabel + "</option>" : "";
-    pairs.forEach(function (p) { html += '<option value="' + p[0] + '">' + esc(p[1]) + "</option>"; });
-    el.innerHTML = html;
-  }
-  function setupFilters() {
-    fillSelect(document.getElementById("fEtapa"), ETAPAS, "Todas as etapas");
-    fillSelect(document.getElementById("fArea"), AREAS, "Todas as áreas");
-    fillSelect(document.getElementById("fPrio"), PRIOS, "Toda prioridade");
-    var respEl = document.getElementById("fResp");
-    var names = [];
-    state.forEach(function (e) {
-      var n = e.responsavel || "a definir";
-      if (names.indexOf(n) === -1) names.push(n);
-    });
-    names.sort();
-    respEl.innerHTML = '<option value="">Todo responsável</option>' + names.map(function (n) {
-      return '<option value="' + esc(n) + '">' + esc(n) + "</option>";
-    }).join("");
-    fillSelect(document.getElementById("f-etapa"), ETAPAS);
-    fillSelect(document.getElementById("f-area"), AREAS);
-    fillSelect(document.getElementById("f-status"), STATUS);
-    fillSelect(document.getElementById("f-prio"), PRIOS);
+  function activeFilterCount() {
+    var f = readFilters(), n = 0;
+    if (f.q) n++; if (f.etapa) n++; if (f.area) n++; if (f.resp) n++; if (f.prio) n++;
+    return n;
   }
 
-  function renderStats() {
-    var total = state.length;
-    var done = state.filter(function (e) { return e.status === "concluida"; }).length;
-    var late = state.filter(isLate).length;
-    var block = state.filter(function (e) { return e.status === "bloqueada" || (e.bloqueio || "").trim(); }).length;
-    var doing = state.filter(function (e) { return e.status === "em_andamento"; }).length;
-    var pct = total ? Math.round((done / total) * 100) : 0;
-    document.getElementById("stats").innerHTML = [
-      '<div class="stat"><span>Entregas</span><b>' + total + "</b></div>",
-      '<div class="stat"><span>Progresso</span><b>' + pct + "%</b></div>",
-      '<div class="stat"><span>Em andamento</span><b>' + doing + "</b></div>",
-      '<div class="stat late"><span>Atrasadas</span><b>' + late + "</b></div>",
-      '<div class="stat block"><span>Com bloqueio</span><b>' + block + "</b></div>",
-      '<div class="stat done"><span>Concluídas</span><b>' + done + "</b></div>"
-    ].join("");
+  function totals(items) {
+    return {
+      total: items.length,
+      done: items.filter(isDone).length,
+      doing: items.filter(function (e) { return e.status === "em_andamento" || e.status === "em_revisao"; }).length,
+      late: items.filter(isLate).length,
+      blocked: items.filter(isBlocked).length,
+      todo: items.filter(function (e) { return e.status === "a_fazer"; }).length
+    };
+  }
+  function ringSvg(pct) {
+    var r = 44, c = 2 * Math.PI * r, off = c - (pct / 100) * c;
+    return '<div class="ring"><svg width="104" height="104" viewBox="0 0 104 104">' +
+      '<circle cx="52" cy="52" r="' + r + '" fill="none" stroke="#232b36" stroke-width="9"/>' +
+      '<circle cx="52" cy="52" r="' + r + '" fill="none" stroke="' + (pct === 100 ? "#2fbf71" : "#4f8cff") + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '"/>' +
+      "</svg><div class=\"val\">" + pct + "%</div></div>";
+  }
+  function rowHtml(e) {
+    var n = daysUntil(e.prazo);
+    var when = isDone(e) ? "concluída" : n === null ? "sem prazo" : n < 0 ? Math.abs(n) + "d atrasada" : n === 0 ? "hoje" : n === 1 ? "amanhã" : fmtDate(e.prazo);
+    return '<div class="row" data-id="' + e.id + '">' +
+      '<span class="dot ' + esc(e.status) + '"></span>' +
+      '<div class="main"><b>' + esc(e.titulo) + "</b><span>" + esc(labelOf(AREAS, e.area)) + " · " + esc(labelOf(ETAPAS, e.etapa)) + " · " + esc(e.responsavel) + "</span></div>" +
+      '<span class="when' + (isLate(e) ? " bad" : "") + '">' + esc(when) + "</span></div>";
+  }
+  function listCard(title, items, emptyText) {
+    return '<section class="card"><div class="card-h"><h2>' + esc(title) + "</h2><em>" + items.length + '</em><div class="grow"></div></div>' +
+      '<div class="rows">' + (items.length ? items.map(rowHtml).join("") : '<p class="empty">' + esc(emptyText) + "</p>") + "</div></section>";
+  }
+  function areaBar(area, items) {
+    var t = totals(items);
+    var pct = progressOf(items);
+    var doneW = t.total ? (t.done / t.total) * 100 : 0;
+    var doingW = t.total ? (t.doing / t.total) * 100 : 0;
+    var lateW = t.total ? (t.late / t.total) * 100 : 0;
+    var rest = Math.max(0, 100 - doneW - doingW - lateW);
+    return '<div class="abar" data-area="' + area[0] + '">' +
+      '<span class="name">' + esc(area[1]) + "</span>" +
+      '<span class="track">' +
+        '<i class="d" style="width:' + doneW + '%"></i>' +
+        '<i class="g" style="width:' + doingW + '%"></i>' +
+        '<i class="l" style="width:' + lateW + '%"></i>' +
+        '<i style="width:' + rest + '%;background:#222a34"></i>' +
+      "</span>" +
+      '<span class="val">' + t.done + "/" + t.total + " · " + pct + "%</span></div>";
   }
 
-  function cardHtml(e) {
-    var tags = ['<span class="tag">' + esc(labelOf(ETAPAS, e.etapa)) + "</span>"];
-    tags.push('<span class="tag">' + esc(labelOf(AREAS, e.area)) + "</span>");
-    if (e.prioridade === "alta") tags.push('<span class="tag hi">alta</span>');
-    if (isLate(e)) tags.push('<span class="tag late">' + Math.abs(daysUntil(e.prazo)) + "d atrasada</span>");
-    else if (e.prazo) tags.push('<span class="tag">' + fmtDate(e.prazo) + "</span>");
-    if ((e.bloqueio || "").trim()) tags.push('<span class="tag block">bloqueio</span>');
-    if (e.status === "concluida") tags.push('<span class="tag ok">ok</span>');
-    return '<article class="card" draggable="true" data-id="' + e.id + '">' +
-      "<h4>" + esc(e.titulo) + "</h4>" +
-      '<div class="meta">' + tags.join("") + "</div>" +
-      (e.responsavel ? '<div class="meta" style="margin-top:6px"><span class="dot" style="background:var(--faint)"></span>' + esc(e.responsavel) + "</div>" : "") +
-      "</article>";
-  }
-
-  function renderBoard() {
+  function renderOverview() {
     var items = filtered();
-    var html = '<div class="board">';
-    STATUS.forEach(function (s) {
-      var list = items.filter(function (e) { return e.status === s[0]; });
-      html += '<section class="col" data-status="' + s[0] + '">' +
-        '<div class="col-head"><h3>' + esc(s[1]) + "</h3><em>" + list.length + "</em></div>" +
-        '<div class="col-body">' + (list.length ? list.map(cardHtml).join("") : '<p class="empty">arraste uma entrega para cá</p>') +
-        "</div></section>";
+    var t = totals(items);
+    var pct = progressOf(items);
+    var late = items.filter(isLate).sort(byPrazo);
+    var blocked = items.filter(isBlocked).sort(byPrazo);
+    var next = items.filter(function (e) { return !isDone(e) && daysUntil(e.prazo) !== null; }).sort(byPrazo).slice(0, 5);
+    var noDate = items.filter(function (e) { return !isDone(e) && !e.prazo; }).length;
+    var byArea = AREAS.map(function (a) {
+      return { area: a, items: items.filter(function (e) { return e.area === a[0]; }) };
     });
-    html += "</div>";
-    if (!items.length) html += '<p class="hint" style="margin-top:14px">Nenhuma entrega com esses filtros.</p>';
+    var html = '<div class="view-head"><h1>Visão geral</h1><p>tudo que precisa de você hoje, calculado do quadro</p></div>';
+    html += '<section class="card hero">' + ringSvg(pct) +
+      '<div class="hero-info"><h2>' + (t.total ? t.done + " de " + t.total + " entregas concluídas" : "Nenhuma entrega ainda") + "</h2>" +
+      "<p>" + (t.late ? t.late + " atrasada" + (t.late > 1 ? "s" : "") + " · " : "") + (t.blocked ? t.blocked + " com bloqueio · " : "") + t.doing + " em andamento · " + t.todo + " a fazer</p>" +
+      '<div class="kpis">' +
+        '<div class="kpi"><b class="num">' + t.total + "</b><span>entregas</span></div>" +
+        '<div class="kpi ok"><b class="num">' + t.done + "</b><span>concluídas</span></div>" +
+        '<div class="kpi warn"><b class="num">' + t.doing + "</b><span>em andamento</span></div>" +
+        '<div class="kpi bad"><b class="num">' + t.late + "</b><span>atrasadas</span></div>" +
+      "</div></div></section>";
+    if (noDate) {
+      html += '<section class="card" style="margin-bottom:14px"><div class="card-h"><h2>Falta prazo</h2><em>' + noDate + '</em><div class="grow"></div>' +
+        '<button class="chip" data-goto="deadlines">ver sem prazo</button></div>' +
+        '<p class="empty">' + noDate + ' entregas ainda estão sem data. Abra uma e preencha o prazo, ou me diga a data de lançamento que eu conto o cronograma para trás.</p></section>';
+    }
+    html += '<div class="grid2" style="margin-bottom:14px">' +
+      listCard("Atrasadas", late, "Nada atrasado. É o melhor lugar para estar.") +
+      listCard("Bloqueios", blocked, "Nenhum bloqueio aberto.") + "</div>";
+    html += '<div class="grid2">' +
+      listCard("Próximas por prazo", next, "Nenhuma entrega com data definida.") +
+      '<section class="card"><div class="card-h"><h2>Progresso por área</h2><div class="grow"></div><button class="chip" data-goto="areas">abrir áreas</button></div><div>' +
+        byArea.map(function (x) { return areaBar(x.area, x.items); }).join("") + "</div></section></div>";
     return html;
   }
 
-  var STATUS_COLOR = {
-    a_fazer: "var(--faint)", em_andamento: "var(--accent)", bloqueada: "var(--warn)",
-    em_revisao: "var(--accent)", concluida: "var(--ok)"
-  };
-
-  function areaStats(items) {
-    var total = items.length;
-    var done = items.filter(function (e) { return e.status === "concluida"; }).length;
-    var lateItems = items.filter(function (e) { return isLate(e) && e.status !== "concluida"; });
-    var doingItems = items.filter(function (e) {
-      return (e.status === "em_andamento" || e.status === "em_revisao") && lateItems.indexOf(e) === -1;
+  function renderBoard() {
+    var items = filtered().slice().sort(byPrazo);
+    var html = '<div class="view-head"><h1>Quadro</h1><p>arraste o cartão para mudar o status</p></div>';
+    html += filterBar();
+    html += '<div class="board">';
+    STATUS.forEach(function (s) {
+      var list = items.filter(function (e) { return e.status === s[0]; });
+      html += '<section class="col" data-status="' + s[0] + '"><div class="col-head"><h3>' + esc(s[1]) + "</h3><em>" + list.length + '</em></div><div class="col-body">' +
+        (list.length ? list.map(function (e) {
+          var tags = ['<span class="tag">' + esc(labelOf(ETAPAS, e.etapa)) + "</span>", '<span class="tag">' + esc(labelOf(AREAS, e.area)) + "</span>"];
+          if (e.prioridade === "alta") tags.push('<span class="tag hi">alta</span>');
+          if (isLate(e)) tags.push('<span class="tag late">' + Math.abs(daysUntil(e.prazo)) + "d</span>");
+          else if (e.prazo) tags.push('<span class="tag">' + esc(fmtDate(e.prazo)) + "</span>");
+          if (isBlocked(e)) tags.push('<span class="tag block">bloqueio</span>');
+          return '<article class="kcard" draggable="true" data-id="' + e.id + '"><h4>' + esc(e.titulo) + '</h4><div class="meta">' + tags.join("") + "</div>" +
+            '<div class="who"><span class="dot ' + esc(e.status) + '"></span>' + esc(e.responsavel) + "</div></article>";
+        }).join("") : '<p class="empty" style="padding:10px 6px">vazio</p>') +
+        "</div></section>";
     });
-    var blocked = items.filter(function (e) { return e.status === "bloqueada" || (e.bloqueio || "").trim(); }).length;
-    var notStarted = items.filter(function (e) { return e.status === "a_fazer" && lateItems.indexOf(e) === -1; }).length;
-    return { total: total, done: done, doing: doingItems.length, late: lateItems.length,
-      blocked: blocked, notStarted: notStarted,
-      pct: total ? Math.round((done / total) * 100) : 0 };
+    return html + "</div>";
   }
 
   function renderAreas() {
     var items = filtered();
-    var html = '<div class="areas">';
+    var html = '<div class="view-head"><h1>Áreas</h1><p>como cada disciplina está indo</p></div>';
+    html += filterBar();
+    html += '<div class="areas">';
+    var filtrando = activeFilterCount() > 0;
     AREAS.forEach(function (a) {
-      var key = a[0];
-      var list = items.filter(function (e) { return e.area === key; });
-      var st = areaStats(list);
-      var ordered = list.slice().sort(function (x, y) {
-        var px = x.prazo || "9999-99-99", py = y.prazo || "9999-99-99";
-        if (px !== py) return px < py ? -1 : 1;
-        return 0;
-      });
-      var next = ordered.filter(function (e) { return e.status !== "concluida" && e.prazo; })[0];
-
-      html += '<section class="area-panel" data-area="' + key + '">';
-      html += '<div class="area-head"><div class="top"><h3>' + esc(a[1]) + "</h3>" +
-        '<span class="num"><b>' + st.done + "</b>/" + st.total + " · " + st.pct + "%</span></div>";
-      var wd = st.total ? (st.done / st.total) * 100 : 0;
-      var wi = st.total ? (st.doing / st.total) * 100 : 0;
-      var wl = st.total ? (st.late / st.total) * 100 : 0;
-      html += '<div class="bar"><i class="done" style="width:' + wd + '%"></i>' +
-        '<i class="doing" style="width:' + wi + '%"></i>' +
-        '<i class="late" style="width:' + wl + '%"></i></div>';
-      html += '<div class="area-flags">';
-      if (st.late) html += '<span class="area-flag late">' + st.late + " atrasada" + (st.late > 1 ? "s" : "") + "</span>";
-      if (st.blocked) html += '<span class="area-flag block">' + st.blocked + " com bloqueio</span>";
-      if (st.doing) html += '<span class="area-flag">' + st.doing + " em andamento</span>";
-      if (st.notStarted) html += '<span class="area-flag">' + st.notStarted + " a fazer</span>";
-      if (st.total && st.done === st.total) html += '<span class="area-flag ok">área concluída</span>';
-      if (!st.total) html += '<span class="area-flag">sem entregas</span>';
-      html += "</div></div>";
-
-      if (!ordered.length) {
-        html += '<p class="area-empty">Nenhuma entrega desta área com os filtros atuais.</p>';
-      } else {
-        html += '<div class="area-list">';
-        ordered.forEach(function (e) {
-          var sub = labelOf(ETAPAS, e.etapa) + " · " + (e.responsavel || "a definir");
-          html += '<div class="row" data-id="' + e.id + '">' +
-            '<span class="dot" style="background:' + (STATUS_COLOR[e.status] || "var(--faint)") + '"></span>' +
-            '<div class="main"><b>' + esc(e.titulo) + "</b><span>" + esc(sub) + "</span></div>" +
-            '<span class="date" style="color:' + (isLate(e) ? "var(--danger)" : "var(--muted)") + '">' +
-            (e.prazo ? fmtDate(e.prazo) : "—") + "</span></div>";
-        });
-        html += "</div>";
-      }
-      if (next) {
-        html += '<div class="area-next">Próxima: <b>' + esc(next.titulo) + "</b> · " + fmtDate(next.prazo) + "</div>";
-      }
-      html += "</section>";
+      var list = items.filter(function (e) { return e.area === a[0]; }).sort(byPrazo);
+      if (filtrando && !list.length) return;
+      var t = totals(list);
+      var pct = progressOf(list);
+      var flags = [];
+      if (t.late) flags.push('<span class="tag late">' + t.late + " atrasada" + (t.late > 1 ? "s" : "") + "</span>");
+      if (t.blocked) flags.push('<span class="tag block">' + t.blocked + " com bloqueio</span>");
+      if (t.doing) flags.push('<span class="tag">' + t.doing + " em andamento</span>");
+      if (t.todo) flags.push('<span class="tag">' + t.todo + " a fazer</span>");
+      if (t.total && t.done === t.total) flags.push('<span class="tag ok">área concluída</span>');
+      var nextItem = list.filter(function (e) { return !isDone(e) && e.prazo; })[0];
+      html += '<section class="apanel"><div class="apanel-h"><div class="t"><b>' + esc(a[1]) + "</b><em>" + t.done + "/" + t.total + " · " + pct + "%</em></div>" +
+        '<span class="track"><i class="d" style="width:' + (t.total ? (t.done / t.total) * 100 : 0) + '%"></i><i class="l" style="width:' + (t.total ? (t.late / t.total) * 100 : 0) + '%"></i><i class="g" style="width:' + (t.total ? (t.doing / t.total) * 100 : 0) + '%;background:var(--warn)"></i></span>' +
+        '<div class="flags">' + (flags.length ? flags.join("") : '<span class="tag">sem entregas</span>') + "</div></div>" +
+        '<div class="rows">' + (list.length ? list.map(rowHtml).join("") : '<p class="empty">Nenhuma entrega nesta área com os filtros atuais.</p>') + "</div>" +
+        (nextItem ? '<div class="row" style="cursor:default;border-top:1px solid var(--line)"><span class="dot ' + esc(nextItem.status) + '"></span><div class="main"><b>Próxima: ' + esc(nextItem.titulo) + '</b><span>' + esc(nextItem.responsavel) + "</span></div><span class=\"when\">" + esc(fmtDate(nextItem.prazo)) + "</span></div>" : "") +
+        "</section>";
     });
-    html += "</div>";
-    return html;
+    if (filtrando && html === '<div class="areas">') return html + '<p class="empty">Nenhuma entrega com esses filtros.</p></div>';
+    return html + "</div>";
   }
 
   function renderDeadlines() {
     var items = filtered();
-    var buckets = [
-      ["Atrasadas", items.filter(isLate), "var(--red)"],
-      ["Hoje e amanhã", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n >= 0 && n <= 1; }), "var(--amber)"],
-      ["Próximos 7 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n > 1 && n <= 7; }), "var(--fg)"],
-      ["Próximos 30 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return e.status !== "concluida" && n !== null && n > 7 && n <= 30; }), "var(--muted)"],
-      ["Sem prazo definido", items.filter(function (e) { return !e.prazo && e.status !== "concluida"; }), "var(--faint)"]
+    var groups = [
+      ["Atrasadas", items.filter(isLate).sort(byPrazo)],
+      ["Hoje e amanhã", items.filter(function (e) { var n = daysUntil(e.prazo); return !isDone(e) && n !== null && n >= 0 && n <= 1; }).sort(byPrazo)],
+      ["Próximos 7 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return !isDone(e) && n !== null && n > 1 && n <= 7; }).sort(byPrazo)],
+      ["Próximos 30 dias", items.filter(function (e) { var n = daysUntil(e.prazo); return !isDone(e) && n !== null && n > 7 && n <= 30; }).sort(byPrazo)],
+      ["Sem prazo definido", items.filter(function (e) { return !isDone(e) && !e.prazo; }).sort(byPrazo)],
+      ["Concluídas", items.filter(isDone).sort(byPrazo)]
     ];
-    var html = '<div class="list">';
-    buckets.forEach(function (b) {
-      if (!b[1].length) return;
-      html += '<div class="group"><h3><span>' + b[0] + "</span><span>" + b[1].length + "</span></h3>";
-      b[1].sort(function (x, y) { return (x.prazo || "9999") < (y.prazo || "9999") ? -1 : 1; });
-      b[1].forEach(function (e) {
-        html += '<div class="row" data-id="' + e.id + '">' +
-          '<div class="main"><b>' + esc(e.titulo) + "</b><span>" + esc(labelOf(ETAPAS, e.etapa)) + " · " + esc(labelOf(AREAS, e.area)) + " · " + esc(e.responsavel || "a definir") + "</span></div>" +
-          '<div class="date" style="color:' + b[2] + '">' + (e.prazo ? fmtDate(e.prazo) : "—") + "</div>" +
-          "</div>";
-      });
-      html += "</div>";
-    });
-    html += "</div>";
-    if (html === '<div class="list"></div>') html = '<p class="hint">Nenhuma entrega com esses filtros.</p>';
+    var html = '<div class="view-head"><h1>Prazos</h1><p>o que vence e o que já passou</p></div>' + filterBar();
+    html += '<div class="stack">' + groups.map(function (g) { return listCard(g[0], g[1], "nada aqui"); }).join("") + "</div>";
     return html;
   }
 
   function buildReport() {
-    var total = state.length;
-    var done = state.filter(function (e) { return e.status === "concluida"; }).length;
-    var late = state.filter(isLate);
-    var doing = state.filter(function (e) { return e.status === "em_andamento"; });
-    var blocked = state.filter(function (e) { return (e.bloqueio || "").trim() || e.status === "bloqueada"; });
-    var week = state.filter(function (e) {
-      var n = daysUntil(e.prazo);
-      return e.status !== "concluida" && n !== null && n >= 0 && n <= 7;
-    });
+    var items = filtered();
+    var t = totals(items);
+    var late = items.filter(isLate).sort(byPrazo);
+    var week = items.filter(function (e) { var n = daysUntil(e.prazo); return !isDone(e) && n !== null && n >= 0 && n <= 7; }).sort(byPrazo);
+    var blocked = items.filter(isBlocked);
     var lines = [];
     lines.push("RELATÓRIO DA SEMANA — STUDIO ROBLOX");
     lines.push(new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }));
     lines.push("");
-    lines.push("Progresso: " + done + " de " + total + " entregas concluídas (" + (total ? Math.round((done / total) * 100) : 0) + "%).");
-    lines.push("Em andamento: " + doing.length + ".");
+    lines.push("Progresso: " + t.done + " de " + t.total + " entregas concluídas (" + progressOf(items) + "%).");
+    lines.push("Em andamento: " + t.doing + " · A fazer: " + t.todo + " · Bloqueios: " + t.blocked + ".");
     lines.push("");
     lines.push("ATRASADAS (" + late.length + ")");
     if (!late.length) lines.push("- nenhuma");
-    late.forEach(function (e) {
-      lines.push("- " + e.titulo + " | " + (e.responsavel || "a definir") + " | " + Math.abs(daysUntil(e.prazo)) + " dias de atraso");
-    });
+    late.forEach(function (e) { lines.push("- " + e.titulo + " | " + e.responsavel + " | " + Math.abs(daysUntil(e.prazo)) + " dias de atraso"); });
+    lines.push("");
+    lines.push("VENCE NOS PRÓXIMOS 7 DIAS (" + week.length + ")");
+    if (!week.length) lines.push("- nenhuma");
+    week.forEach(function (e) { lines.push("- " + e.titulo + " | " + e.responsavel + " | " + fmtDate(e.prazo)); });
     lines.push("");
     lines.push("BLOQUEIOS (" + blocked.length + ")");
     if (!blocked.length) lines.push("- nenhum");
-    blocked.forEach(function (e) {
-      lines.push("- " + e.titulo + " | " + (e.bloqueio || "marcada como bloqueada"));
-    });
+    blocked.forEach(function (e) { lines.push("- " + e.titulo + " | " + (e.bloqueio || "status bloqueado")); });
     lines.push("");
-    lines.push("VENCE NOS PRÓXIMOS 7 DIAS (" + week.length + ")");
-    if (!week.length) lines.push("- nada marcado");
-    week.forEach(function (e) {
-      lines.push("- " + fmtDate(e.prazo) + " | " + e.titulo + " | " + (e.responsavel || "a definir"));
-    });
-    lines.push("");
-    lines.push("SEM PRAZO (" + state.filter(function (e) { return !e.prazo && e.status !== "concluida"; }).length + ")");
-    state.filter(function (e) { return !e.prazo && e.status !== "concluida"; }).slice(0, 8).forEach(function (e) {
-      lines.push("- " + e.titulo + " (" + labelOf(ETAPAS, e.etapa) + ")");
+    lines.push("POR ÁREA");
+    AREAS.forEach(function (a) {
+      var list = items.filter(function (e) { return e.area === a[0]; });
+      if (!list.length) return;
+      lines.push("- " + a[1] + ": " + totals(list).done + "/" + list.length + " (" + progressOf(list) + "%)");
     });
     return lines.join("\n");
   }
-
   function renderReport() {
-    return '<div class="report"><div class="row" style="border:0;padding:0 0 12px">' +
-      '<div class="main"><b>Relatório pronto para copiar</b><span>Atualiza com o estado atual do quadro.</span></div>' +
+    return '<div class="view-head"><h1>Relatório</h1><p>pronto para copiar e colar no grupo do time</p><div class="grow"></div>' +
       '<button class="btn primary" id="copyBtn">Copiar</button></div>' +
-      "<pre>" + esc(buildReport()) + "</pre></div>";
+      '<section class="card"><div class="report"><pre id="reportText">' + esc(buildReport()) + "</pre></div></section>";
+  }
+  function renderChecklist() {
+    var saved = loadCheck();
+    var done = CHECK.filter(function (c, i) { return saved[i]; }).length;
+    return '<div class="view-head"><h1>Lançamento</h1><p>' + done + " de " + CHECK.length + " itens prontos</p></div>" +
+      '<section class="card"><div class="card-h"><h2>Checklist de lançamento</h2><em>' + done + "/" + CHECK.length + '</em><div class="grow"></div><span class="track" style="width:120px"><i class="d" style="width:' + Math.round((done / CHECK.length) * 100) + '%"></i></span></div>' +
+      CHECK.map(function (c, i) {
+        return '<label class="check-item' + (saved[i] ? " done" : "") + '"><input type="checkbox" data-i="' + i + '"' + (saved[i] ? " checked" : "") + '>' +
+          '<span><span class="t">' + esc(c[0]) + '</span><span class="d">' + esc(c[1]) + "</span></span></label>";
+      }).join("") + "</section>";
   }
 
-  function renderChecklist() {
-    var done = loadCheck();
-    var total = CHECK.length;
-    var count = CHECK.filter(function (_, i) { return done[i]; }).length;
-    var html = '<p class="hint">' + count + " de " + total + " itens prontos. É o que separa jogo pronto de jogo que morre na praia.</p>" +
-      '<div class="checklist">';
-    CHECK.forEach(function (item, i) {
-      html += '<div class="check-item' + (done[i] ? " on" : "") + '">' +
-        '<input type="checkbox" id="ck' + i + '" data-i="' + i + '"' + (done[i] ? " checked" : "") + ">" +
-        '<label for="ck' + i + '">' + esc(item[0]) + "<small>" + esc(item[1]) + "</small></label></div>";
-    });
-    html += "</div>";
-    return html;
+  function filterBar() {
+    var n = activeFilterCount();
+    return '<div style="display:flex;gap:8px;margin-bottom:14px"><button class="chip" id="filterToggle">Filtros' + (n ? " <b>" + n + "</b>" : "") + "</button>" +
+      (n ? '<button class="chip" id="clearFilters">limpar</button>' : "") + "</div>" +
+      '<section class="filters' + (filtersOpen ? " open" : "") + '" id="filters">' +
+      '<input type="search" id="q" placeholder="Buscar entrega, responsável, nota...">' +
+      '<select id="fEtapa"></select><select id="fArea"></select><select id="fResp"></select><select id="fPrio"></select></section>';
   }
 
   function render() {
-    renderStats();
     var host = document.getElementById("view");
-    if (view === "board") host.innerHTML = renderBoard();
+    if (view === "overview") host.innerHTML = renderOverview();
+    else if (view === "board") host.innerHTML = renderBoard();
     else if (view === "areas") host.innerHTML = renderAreas();
     else if (view === "deadlines") host.innerHTML = renderDeadlines();
     else if (view === "report") host.innerHTML = renderReport();
     else host.innerHTML = renderChecklist();
-    document.getElementById("filters").hidden = view === "checklist";
+    setupFilters();
+    paintNav();
   }
+  function paintNav() {
+    var t = totals(state);
+    var doneCheck = CHECK.filter(function (c, i) { return loadCheck()[i]; }).length;
+    document.getElementById("navBoard").textContent = t.total;
+    document.getElementById("navAreas").textContent = AREAS.length;
+    document.getElementById("navLate").textContent = t.late || "";
+    document.getElementById("navCheck").textContent = doneCheck + "/" + CHECK.length;
+    document.getElementById("barSub").textContent = ({ overview: "visão geral", board: "quadro", areas: "áreas", deadlines: "prazos", report: "relatório", checklist: "lançamento" })[view] || "";
+    Array.prototype.forEach.call(document.querySelectorAll("#navList button"), function (b) {
+      b.setAttribute("aria-current", b.dataset.view === view ? "true" : "false");
+    });
+  }
+  function setupFilters() {
+    var fe = document.getElementById("fEtapa"), fa = document.getElementById("fArea"), fr = document.getElementById("fResp"), fp = document.getElementById("fPrio");
+    if (!fe) return;
+    fill(fe, ETAPAS, "Etapa"); fill(fa, AREAS, "Área"); fill(fp, PRIOS, "Prioridade");
+    var resps = [];
+    state.forEach(function (e) { if (resps.indexOf(e.responsavel) === -1) resps.push(e.responsavel); });
+    fill(fr, resps.map(function (r) { return [r, r]; }), "Responsável");
+    if (filtersOpen) { fe.value = fe.dataset.v || ""; }
+  }
+  function fill(el, pairs, allLabel) {
+    var html = '<option value="">' + esc(allLabel) + "</option>";
+    pairs.forEach(function (p) { html += '<option value="' + esc(p[0]) + '">' + esc(p[1]) + "</option>"; });
+    el.innerHTML = html;
+  }
+  /* ---------- estado dos filtros (fora do DOM, sobrevive ao re-render) ---------- */
+  var F = { q: "", etapa: "", area: "", resp: "", prio: "" };
+  readFilters = function () { return F; };
+  filtered = function () {
+    return state.filter(function (e) {
+      if (F.etapa && e.etapa !== F.etapa) return false;
+      if (F.area && e.area !== F.area) return false;
+      if (F.resp && (e.responsavel || "a definir") !== F.resp) return false;
+      if (F.prio && e.prioridade !== F.prio) return false;
+      if (F.q) {
+        var blob = [e.titulo, e.responsavel, e.notas, e.bloqueio, labelOf(AREAS, e.area), labelOf(ETAPAS, e.etapa)].join(" ").toLowerCase();
+        if (blob.indexOf(F.q) === -1) return false;
+      }
+      return true;
+    });
+  };
+  activeFilterCount = function () {
+    var n = 0;
+    if (F.q) n++; if (F.etapa) n++; if (F.area) n++; if (F.resp) n++; if (F.prio) n++;
+    return n;
+  };
+  function syncFilterInputs() {
+    var map = { fEtapa: "etapa", fArea: "area", fResp: "resp", fPrio: "prio", q: "q" };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = F[map[id]] || "";
+    });
+  }
+  var baseRender = render;
+  render = function () { baseRender(); syncFilterInputs(); };
 
+  /* ---------- dialog ---------- */
   function openDialog(item) {
-    var dlg = document.getElementById("dlg");
+    editingId = item ? item.id : null;
     document.getElementById("dlgTitle").textContent = item ? "Editar entrega" : "Nova entrega";
     document.getElementById("f-titulo").value = item ? item.titulo : "";
     document.getElementById("f-etapa").value = item ? item.etapa : "conceito";
     document.getElementById("f-area").value = item ? item.area : "programacao";
-    document.getElementById("f-resp").value = item ? (item.responsavel || "") : "a definir";
-    document.getElementById("f-prazo").value = item ? (item.prazo || "") : "";
+    document.getElementById("f-resp").value = item ? item.responsavel : "a definir";
+    document.getElementById("f-prazo").value = item ? item.prazo : "";
     document.getElementById("f-status").value = item ? item.status : "a_fazer";
     document.getElementById("f-prio").value = item ? item.prioridade : "media";
-    document.getElementById("f-bloq").value = item ? (item.bloqueio || "") : "";
-    document.getElementById("f-notas").value = item ? (item.notas || "") : "";
-    document.getElementById("delBtn").hidden = !item;
-    dlg.dataset.id = item ? item.id : "";
-    dlg.showModal();
-  }
-
-  function upsert() {
+    document.getElementById("f-bloqueio").value = item ? item.bloqueio : "";
+    document.getElementById("f-notas").value = item ? item.notas : "";
+    document.getElementById("delBtn").style.visibility = item ? "visible" : "hidden";
+    document.getElementById("formErr").hidden = true;
     var dlg = document.getElementById("dlg");
-    var id = dlg.dataset.id;
+    if (!dlg.open) dlg.showModal();
+    setTimeout(function () { document.getElementById("f-titulo").focus(); }, 30);
+  }
+  function formErr(msg) {
+    var el = document.getElementById("formErr");
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function submitForm(ev) {
+    if (ev) ev.preventDefault();
+    var titulo = document.getElementById("f-titulo").value.trim();
+    if (!titulo) { formErr("Dê um nome para a entrega."); return; }
     var data = {
-      titulo: document.getElementById("f-titulo").value.trim(),
+      titulo: titulo,
       etapa: document.getElementById("f-etapa").value,
       area: document.getElementById("f-area").value,
       responsavel: document.getElementById("f-resp").value.trim() || "a definir",
       prazo: document.getElementById("f-prazo").value,
       status: document.getElementById("f-status").value,
       prioridade: document.getElementById("f-prio").value,
-      bloqueio: document.getElementById("f-bloq").value.trim(),
+      bloqueio: document.getElementById("f-bloqueio").value.trim(),
       notas: document.getElementById("f-notas").value.trim()
     };
-    if (!data.titulo) return;
-    if (id) {
-      state = state.map(function (e) { return e.id === id ? Object.assign({}, e, data) : e; });
+    if (editingId) {
+      var cur = state.filter(function (e) { return e.id === editingId; })[0];
+      if (cur) Object.keys(data).forEach(function (k) { cur[k] = data[k]; });
     } else {
-      state.push(Object.assign({ id: uid() }, data));
+      data.id = uid();
+      state.push(data);
     }
-    save(); setupFilters(); render();
+    save();
+    document.getElementById("dlg").close();
+    render();
+  }
+  function deleteItem() {
+    if (!editingId) return;
+    var cur = state.filter(function (e) { return e.id === editingId; })[0];
+    if (!cur) return;
+    if (!confirm('Excluir "' + cur.titulo + '"?')) return;
+    state = state.filter(function (e) { return e.id !== editingId; });
+    save();
+    document.getElementById("dlg").close();
+    render();
   }
 
+  /* ---------- eventos ---------- */
   document.addEventListener("click", function (ev) {
-    var tab = ev.target.closest("nav.tabs button");
-    if (tab) {
-      view = tab.dataset.view;
-      Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) {
-        b.setAttribute("aria-selected", b === tab ? "true" : "false");
-      });
-      render();
+    var t = ev.target;
+    var navBtn = t.closest("#navList button");
+    if (navBtn) { view = navBtn.dataset.view; try { localStorage.setItem(VIEW_KEY, view); } catch (e) {} closeNav(); render(); window.scrollTo(0, 0); return; }
+    if (t.closest("#menuBtn")) { document.body.classList.add("nav-open"); return; }
+    if (t.closest("#scrim") || t.closest("#nav .nav-title")) { closeNav(); return; }
+    if (t.closest("[data-close]")) { document.getElementById("dlg").close(); return; }
+    if (t.closest("#newBtn")) { openDialog(null); return; }
+    if (t.closest("#filterToggle")) { filtersOpen = !filtersOpen; render(); return; }
+    if (t.closest("#clearFilters")) { F = { q: "", etapa: "", area: "", resp: "", prio: "" }; render(); return; }
+    var goto = t.closest("[data-goto]");
+    if (goto) { view = goto.dataset.goto; try { localStorage.setItem(VIEW_KEY, view); } catch (e) {} render(); return; }
+    var areaRow = t.closest(".abar");
+    if (areaRow) { F.area = areaRow.dataset.area; view = "areas"; render(); return; }
+    if (t.closest("#copyBtn")) {
+      var txt = buildReport();
+      var btn = t.closest("#copyBtn");
+      var done = function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = "Copiar"; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
       return;
     }
-    var card = ev.target.closest(".card");
-    if (card) {
-      var item = state.find(function (e) { return e.id === card.dataset.id; });
-      if (item) openDialog(item);
-      return;
-    }
-    var row = ev.target.closest(".row[data-id]");
-    if (row) {
-      var it = state.find(function (e) { return e.id === row.dataset.id; });
-      if (it) openDialog(it);
-      return;
-    }
-    if (ev.target.closest("[data-close]")) { document.getElementById("dlg").close(); return; }
-    if (ev.target.id === "newBtn") { openDialog(null); return; }
-    if (ev.target.id === "copyBtn") {
-      var text = buildReport();
-      if (navigator.clipboard) navigator.clipboard.writeText(text);
-      ev.target.textContent = "Copiado";
-      setTimeout(function () { ev.target.textContent = "Copiar"; }, 1600);
-      return;
-    }
-    if (ev.target.id === "exportBtn") {
+    if (t.closest("#exportBtn")) {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "studio-entregas.json";
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       return;
     }
-    if (ev.target.id === "importBtn") { document.getElementById("fileInput").click(); return; }
+    if (t.closest("#importBtn")) { document.getElementById("fileInput").click(); return; }
+    if (t.closest("#delBtn")) { deleteItem(); return; }
+    var row = t.closest(".row[data-id]");
+    if (row) { var item = state.filter(function (e) { return e.id === row.dataset.id; })[0]; if (item) openDialog(item); return; }
+    var card = t.closest(".kcard");
+    if (card) { var it = state.filter(function (e) { return e.id === card.dataset.id; })[0]; if (it) openDialog(it); return; }
   });
 
-  document.getElementById("delBtn").addEventListener("click", function () {
-    var id = document.getElementById("dlg").dataset.id;
-    if (!id) return;
-    state = state.filter(function (e) { return e.id !== id; });
-    save(); setupFilters(); render();
-    document.getElementById("dlg").close();
-  });
-
-  document.getElementById("form").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var titulo = document.getElementById("f-titulo");
-    if (!titulo.value.trim()) { titulo.focus(); return; }
-    upsert();
-    document.getElementById("dlg").close();
-  });
-
-  document.getElementById("fileInput").addEventListener("change", function (ev) {
-    var file = ev.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) throw new Error("formato");
-        state = parsed.map(function (e) {
-          return {
-            id: e.id || uid(), titulo: String(e.titulo || "Sem título"), etapa: e.etapa || "conceito",
-            area: e.area || "programacao", responsavel: e.responsavel || "a definir", prazo: e.prazo || "",
-            status: e.status || "a_fazer", prioridade: e.prioridade || "media", bloqueio: e.bloqueio || "", notas: e.notas || ""
-          };
-        });
-        save(); setupFilters(); render();
-      } catch (err) { alert("Arquivo inválido. Use o JSON exportado por esta página."); }
-    };
-    reader.readAsText(file);
-    ev.target.value = "";
-  });
-
-  document.getElementById("view").addEventListener("change", function (ev) {
-    if (ev.target.matches('input[type="checkbox"][data-i]')) {
-      var obj = loadCheck();
-      obj[ev.target.dataset.i] = ev.target.checked;
-      saveCheck(obj);
-      ev.target.closest(".check-item").classList.toggle("on", ev.target.checked);
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (t.matches("#fEtapa, #fArea, #fResp, #fPrio")) {
+      var map = { fEtapa: "etapa", fArea: "area", fResp: "resp", fPrio: "prio" };
+      F[map[t.id]] = t.value;
       render();
+      return;
+    }
+    if (t.matches('input[type="checkbox"][data-i]')) {
+      var saved = loadCheck();
+      saved[t.dataset.i] = t.checked;
+      saveCheck(saved);
+      render();
+      return;
+    }
+    if (t.id === "fileInput") {
+      var file = t.files && t.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error("formato");
+          state = parsed.map(normalize);
+          save(); render();
+        } catch (err) { alert("Arquivo inválido. Use o JSON exportado por esta página."); }
+      };
+      reader.readAsText(file);
+      t.value = "";
     }
   });
 
-  ["q", "fEtapa", "fArea", "fResp", "fPrio"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", render);
-    document.getElementById(id).addEventListener("change", render);
+  document.addEventListener("input", function (ev) {
+    if (ev.target.id === "q") {
+      F.q = ev.target.value.trim().toLowerCase();
+      var pos = ev.target.selectionStart;
+      render();
+      var el = document.getElementById("q");
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
+    }
   });
 
-  var dragId = null;
-  document.getElementById("view").addEventListener("dragstart", function (ev) {
-    var card = ev.target.closest(".card");
+  document.getElementById("form").addEventListener("submit", submitForm);
+
+  /* drag and drop */
+  document.addEventListener("dragstart", function (ev) {
+    var card = ev.target.closest(".kcard");
     if (!card) return;
-    dragId = card.dataset.id;
-    card.classList.add("dragging");
+    ev.dataTransfer.setData("text/plain", card.dataset.id);
     ev.dataTransfer.effectAllowed = "move";
-    try { ev.dataTransfer.setData("text/plain", dragId); } catch (e) {}
   });
-  document.getElementById("view").addEventListener("dragend", function (ev) {
-    var card = ev.target.closest(".card");
-    if (card) card.classList.remove("dragging");
-    Array.prototype.forEach.call(document.querySelectorAll(".col"), function (c) { c.classList.remove("drag"); });
-  });
-  document.getElementById("view").addEventListener("dragover", function (ev) {
+  document.addEventListener("dragover", function (ev) {
     var col = ev.target.closest(".col");
     if (!col) return;
     ev.preventDefault();
-    Array.prototype.forEach.call(document.querySelectorAll(".col"), function (c) { c.classList.remove("drag"); });
-    col.classList.add("drag");
+    col.classList.add("over");
   });
-  document.getElementById("view").addEventListener("drop", function (ev) {
+  document.addEventListener("dragleave", function (ev) {
     var col = ev.target.closest(".col");
-    if (!col || !dragId) return;
+    if (col) col.classList.remove("over");
+  });
+  document.addEventListener("drop", function (ev) {
+    var col = ev.target.closest(".col");
+    if (!col) return;
     ev.preventDefault();
-    var status = col.dataset.status;
-    state = state.map(function (e) { return e.id === dragId ? Object.assign({}, e, { status: status }) : e; });
-    dragId = null;
-    save(); render();
+    col.classList.remove("over");
+    var id = ev.dataTransfer.getData("text/plain");
+    var item = state.filter(function (e) { return e.id === id; })[0];
+    if (!item || item.status === col.dataset.status) return;
+    item.status = col.dataset.status;
+    save();
+    render();
   });
 
-  setupFilters();
+  /* atalhos */
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { closeNav(); return; }
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (typing) return;
+    if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); openDialog(null); }
+    if (ev.key === "/") {
+      ev.preventDefault();
+      if (view !== "board" && view !== "areas" && view !== "deadlines") { view = "board"; render(); }
+      filtersOpen = true;
+      render();
+      var el = document.getElementById("q");
+      if (el) el.focus();
+    }
+  });
+
+  function closeNav() { document.body.classList.remove("nav-open"); }
+
+  /* ---------- início ---------- */
+  state = load();
+  try {
+    var v = localStorage.getItem(VIEW_KEY);
+    if (v) view = v;
+  } catch (e) {}
+  fill(document.getElementById("f-etapa"), ETAPAS, "Etapa");
+  fill(document.getElementById("f-area"), AREAS, "Área");
+  fill(document.getElementById("f-status"), STATUS, "Status");
+  fill(document.getElementById("f-prio"), PRIOS, "Prioridade");
   render();
   save();
-})();
 </script>
 </body>
 </html>
